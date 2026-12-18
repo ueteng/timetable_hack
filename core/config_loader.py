@@ -2,8 +2,8 @@ import pathlib
 import json
 
 def load_config():
-    base_dir = pathlib.Path(__file__).parent.parent
-    config_path = base_dir / "config.json"
+    # The current folder: the visitor's workspace in the app, the project folder otherwise
+    config_path = pathlib.Path.cwd() / "config.json"
     config = {}
     if config_path.exists():
         try:

@@ -43,6 +43,14 @@ python3 -m venv .venv
 3. **Export & verify**: download the outputs and run the independent audit.
 4. **Tools**: clash finder, enrollment feasibility, and lock-row generator.
 
+## Workspaces (one per visitor)
+
+Each visitor of the web app gets their own folder under `workspaces/` (or the folder in
+`TIMETABLE_WORKSPACES`), started from the example workbook. Its id is kept in the address
+(`?ws=...`), so a refresh or bookmark returns to it; no login is needed. Workspaces not opened
+for 3 days are removed (`TIMETABLE_WORKSPACE_DAYS`). The solver runs as its own process inside
+the visitor's folder, so visitors never see each other's files.
+
 ## Command line
 
 ```bash

@@ -32,3 +32,6 @@ precheck_report.txt
 # The input workbook holds real data: never commit it
 timetable_input.xlsx
 timetable_input_*.xlsx
+
+# Per-visitor workspaces of the web app
+workspaces/
