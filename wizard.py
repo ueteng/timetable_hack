@@ -96,7 +96,7 @@ steps_list = [
     "1. Upload Data Files & Settings", 
     "2. Run Scheduler", 
     "3. Export Results & Verify",
-    "4. Clash & Slot Analysis Tools"
+    "4. Coordinator Toolbox"
 ]
 
 st.sidebar.title("Navigation")
@@ -661,267 +661,152 @@ elif st.session_state.step == 3:
             for log_entry in res.get("audit_logs", []):
                 st.text(log_entry)
 
-# --- STEP 4: CLASH & SLOT ANALYSIS TOOLS ---
+# --- STEP 4: COORDINATOR TOOLBOX ---
 elif st.session_state.step == 4:
-    st.subheader("Step 4: Clash Finder, Slot Feasibility & Constraint Lock Generator")
-    st.write("Analyze timetable clashes, check enrollment feasibility, or export current assignments into lockable local constraint formats.")
+    st.subheader("Step 4: Coordinator Toolbox")
+    st.write("Answers from the current timetable: clashes, enrolment options for repeating students, free times and free rooms.")
+    from core.toolbox import Timetable, hhmm
 
-    if not os.path.exists("semester_timetable.xlsx"):
-        st.error("❌ 'semester_timetable.xlsx' not found. Please run the scheduler in Step 2 first.")
-    else:
-        df_master = pd.read_excel("semester_timetable.xlsx", sheet_name=0)
+    try:
+        tt = Timetable.load()
+    except FileNotFoundError:
+        tt = None
+        st.error("❌ No timetable yet. Run the scheduler in Step 2 first.")
 
-        tool_tab1, tool_tab2, tool_tab3 = st.tabs([
-            "⚡ Clash Finder Tool", 
-            "🎯 Slot & Enrollment Feasibility Tool",
-            "🔒 Lock & Constraint Generator Tool"
-        ])
+    if tt is not None:
+        groups = tt.groups()
+        glabel = lambda g: f"{g[0]} S{g[1]} {g[2]}"
+        sem_keys = sorted({(g[0], g[1]) for g in groups})
 
-        with tool_tab1:
-            st.markdown("#### Timetable Clash Analysis")
-            st.write("Compare a source student profile/section against target sections or specific courses to detect scheduling conflicts.")
+        def show_sessions(rows, empty="Nothing."):
+            if rows:
+                st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
+            else:
+                st.caption(empty)
 
-            col_cf1, col_cf2 = st.columns(2)
-            with col_cf1:
-                st.markdown("##### 📌 Source Setup")
-                s_prog_cf = st.selectbox("Source Program", sorted(df_master['Program'].unique()), key="cf_sprog")
-                s_sem_list_cf = sorted(df_master[df_master['Program'] == s_prog_cf]['Semester'].str.replace('Semester ','').unique(), key=int)
-                s_sem_cf = st.selectbox("Source Semester", s_sem_list_cf, key="cf_ssem")
-                s_sec_list_cf = sorted(df_master[(df_master['Program'] == s_prog_cf) & (df_master['Semester'] == f"Semester {s_sem_cf}")]['Section'].unique())
-                s_sec_cf = st.selectbox("Source Section", s_sec_list_cf, key="cf_ssec")
+        tab_clash, tab_enrol, tab_slot, tab_rooms, tab_week, tab_lock = st.tabs([
+            "⚡ Clash finder", "🎓 Enrolment options", "🕒 Find a slot", "🚪 Free rooms", "📅 Weeks", "🔒 Lock rows"])
 
-            with col_cf2:
-                st.markdown("##### 🎯 Target Setup")
-                t_prog_cf = st.selectbox("Target Program", sorted(df_master['Program'].unique()), key="cf_tprog")
-                t_sem_list_cf = sorted(df_master[df_master['Program'] == t_prog_cf]['Semester'].str.replace('Semester ','').unique(), key=int)
-                t_sem_cf = st.selectbox("Target Semester", t_sem_list_cf, key="cf_tsem")
-
-                analysis_mode = st.selectbox("Analysis Mode", [
-                    "1. Clash with all sections in semester",
-                    "2. Clash with a specific section",
-                    "3. Clash with a specific course in a section"
-                ], key="cf_mode")
-
-                t_sec_cf = None
-                t_course_cf = None
-                sec_scope_cf = None
-
-                if "2" in analysis_mode:
-                    t_sec_list_cf = sorted(df_master[(df_master['Program'] == t_prog_cf) & (df_master['Semester'] == f"Semester {t_sem_cf}")]['Section'].unique())
-                    t_sec_cf = st.selectbox("Target Section", t_sec_list_cf, key="cf_tsec")
-
-                elif "3" in analysis_mode:
-                    t_courses_list_cf = sorted(df_master[(df_master['Program'] == t_prog_cf) & (df_master['Semester'] == f"Semester {t_sem_cf}")]['Course Alias'].unique())
-                    t_course_cf = st.selectbox("Target Course", t_courses_list_cf, key="cf_tcourse")
-                    sec_scope_cf = st.selectbox("Section Scope", ["All Sections in Semester", "Specific Section"], key="cf_sec_scope")
-
-                    if "Specific" in sec_scope_cf:
-                        t_sec_list_cf = sorted(df_master[(df_master['Program'] == t_prog_cf) & (df_master['Semester'] == f"Semester {t_sem_cf}") & (df_master['Course Alias'] == t_course_cf)]['Section'].unique())
-                        t_sec_cf = st.selectbox("Target Section", t_sec_list_cf, key="cf_tsec_course")
-
-            if st.button("🔍 Run Clash Analysis", type="primary", use_container_width=True):
-                def parse_interval(time_str):
-                    if pd.isna(time_str): return None
-                    m = re.match(r"([A-Za-z]+)\s*\(\s*(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})\s*\)", time_str)
-                    if not m: return None
-                    day, h1, m1, h2, m2 = m.groups()
-                    return {"day": day, "start": int(h1)*60+int(m1), "end": int(h2)*60+int(m2)}
-
-                def perform_check(s_p, s_s, s_sc, t_p, t_s, t_sc, t_c=None):
-                    s_sem_str, t_sem_str = f"Semester {s_s}", f"Semester {t_s}"
-                    s_evs = df_master[(df_master["Program"]==s_p) & (df_master["Semester"]==s_sem_str) & (df_master["Section"]==s_sc)]
-                    t_evs = df_master[(df_master["Program"]==t_p) & (df_master["Semester"]==t_sem_str) & (df_master["Section"]==t_sc)]
-                    if t_c: t_evs = t_evs[t_evs["Course Alias"] == t_c]
-
-                    clashes = []
-                    for _, s_ev in s_evs.iterrows():
-                        s_t = parse_interval(s_ev["Assigned Interval"])
-                        if not s_t: continue
-                        for _, t_ev in t_evs.iterrows():
-                            t_t = parse_interval(t_ev["Assigned Interval"])
-                            if not t_t: continue
-                            if s_t["day"] == t_t["day"]:
-                                if s_t["start"] < t_t["end"] and t_t["start"] < s_t["end"]:
-                                    if s_t["start"] <= t_t["start"] and s_t["end"] >= t_t["end"]:
-                                        nuance = f"Source [{s_ev['Course Alias']}] fully contains Target [{t_ev['Course Alias']}]"
-                                    elif t_t["start"] <= s_t["start"] and t_t["end"] >= s_t["end"]:
-                                        nuance = f"Target [{t_ev['Course Alias']}] fully contains Source [{s_ev['Course Alias']}]"
-                                    else:
-                                        nuance = f"Source [{s_ev['Course Alias']}] and Target [{t_ev['Course Alias']}] partially overlap"
-                                    clashes.append((s_t["day"], nuance, s_ev['Assigned Interval'], t_ev['Assigned Interval']))
-                    return clashes
-
-                target_sections_to_check = []
-                if "1" in analysis_mode:
-                    target_sections_to_check = sorted(df_master[(df_master['Program']==t_prog_cf) & (df_master['Semester']==f"Semester {t_sem_cf}")]['Section'].unique())
-                elif "2" in analysis_mode:
-                    target_sections_to_check = [t_sec_cf]
-                elif "3" in analysis_mode:
-                    if "All" in sec_scope_cf:
-                        target_sections_to_check = sorted(df_master[(df_master['Program']==t_prog_cf) & (df_master['Semester']==f"Semester {t_sem_cf}") & (df_master['Course Alias'] == t_course_cf)]['Section'].unique())
+        with tab_clash:
+            st.markdown("Which classes of one section overlap the classes of other sections. Classes they attend together (combined or shared) don't count.")
+            c1, c2, c3 = st.columns(3)
+            g = c1.selectbox("Section", groups, format_func=glabel, key="tb_cl_g")
+            other_sem = c2.selectbox("Against semester", sem_keys, format_func=lambda k: f"{k[0]} S{k[1]}", key="tb_cl_s")
+            secs = sorted({x[2] for x in groups if (x[0], x[1]) == other_sem})
+            other_sec = c3.selectbox("Section", ["All sections"] + secs, key="tb_cl_sec")
+            courses = sorted({s.alias for s in tt.sessions if (s.program, s.semester) == other_sem})
+            course = st.selectbox("Only this course (optional)", ["Any course"] + courses, key="tb_cl_c")
+            if st.button("🔍 Find clashes", type="primary", key="tb_cl_go"):
+                res = tt.clashes(g, (other_sem[0], other_sem[1], None if other_sec == "All sections" else other_sec),
+                                 None if course == "Any course" else course)
+                for r in res:
+                    if r["group"] == tuple(g):
+                        continue
+                    if not r["clashes"]:
+                        st.success(f"✅ No clash with {glabel(r['group'])}")
                     else:
-                        target_sections_to_check = [t_sec_cf]
+                        st.error(f"❌ {len(r['clashes'])} clash(es) with {glabel(r['group'])}")
+                        show_sessions([{"Day": c["day"],
+                                        f"{glabel(g)}": f"{c['mine']['course']} {c['mine']['start']}-{c['mine']['end']}",
+                                        f"{glabel(r['group'])}": f"{c['theirs']['course']} {c['theirs']['start']}-{c['theirs']['end']}",
+                                        "Overlap": c["how"]} for c in r["clashes"]])
 
-                for t_sec_item in target_sections_to_check:
-                    c_results = perform_check(s_prog_cf, s_sem_cf, s_sec_cf, t_prog_cf, t_sem_cf, t_sec_item, t_course_cf)
-                    label = f"{t_prog_cf} Semester {t_sem_cf} Sec {t_sec_item} {'('+t_course_cf+')' if t_course_cf else ''}"
-                    if not c_results:
-                        st.success(f"✅ No clash with {label}")
-                    else:
-                        st.error(f"❌ Clash found with {label}:")
-                        for day, nuance, s_int, t_int in c_results:
-                            st.markdown(f"&nbsp;&nbsp;&nbsp;&nbsp;• **[{day}]** {nuance}<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(Source: `{s_int}` | Target: `{t_int}`)", unsafe_allow_html=True)
-
-        with tool_tab2:
-            st.markdown("#### Slot & Enrollment Feasibility Tool")
-            st.write("Check if you can enroll in a target course from another semester, optionally dropping active courses to free up slots.")
-
-            col_sf1, col_sf2 = st.columns(2)
-            with col_sf1:
-                st.markdown("##### 📌 Student Current Profile (Source)")
-                s_prog_sf = st.selectbox("Program", sorted(df_master['Program'].unique()), key="sf_sprog")
-                s_sem_list_sf = sorted(df_master[df_master['Program'] == s_prog_sf]['Semester'].str.replace('Semester ','').unique(), key=int)
-                s_sem_sf = st.selectbox("Semester", s_sem_list_sf, key="sf_ssem")
-                s_sec_list_sf = sorted(df_master[(df_master['Program'] == s_prog_sf) & (df_master['Semester'] == f"Semester {s_sem_sf}")]['Section'].unique())
-                s_sec_sf = st.selectbox("Section", s_sec_list_sf, key="sf_ssec")
-
-                s_sem_str_sf = f"Semester {s_sem_sf}"
-                source_events_init = df_master[(df_master["Program"] == s_prog_sf) & (df_master["Semester"] == s_sem_str_sf) & (df_master["Section"] == s_sec_sf)]
-                source_courses_sf = sorted(source_events_init['Course Alias'].dropna().unique().tolist())
-                st.info(f"Current Courses: {', '.join(source_courses_sf) if source_courses_sf else 'None'}")
-                dropped_courses_sf = st.multiselect("Select course(s) to drop (freed slots)", source_courses_sf, key="sf_drop")
-
-            with col_sf2:
-                st.markdown("##### 🎯 Desired Target Course Setup")
-                t_prog_sf = st.selectbox("Target Program", sorted(df_master['Program'].unique()), key="sf_tprog")
-                t_sem_list_sf = sorted(df_master[df_master['Program'] == t_prog_sf]['Semester'].str.replace('Semester ','').unique(), key=int)
-                t_sem_sf = st.selectbox("Target Semester", t_sem_list_sf, key="sf_tsem")
-
-                t_courses_list_sf = sorted(df_master[(df_master['Program'] == t_prog_sf) & (df_master['Semester'] == f"Semester {t_sem_sf}")]['Course Alias'].unique())
-                t_course_sf = st.selectbox("Target Course", t_courses_list_sf, key="sf_tcourse")
-                sec_scope_sf = st.selectbox("Target Section Scope", ["Check all sections in target semester", "Check a specific section"], key="sf_sec_scope")
-
-                t_sec_sf_target = None
-                if "specific" in sec_scope_sf.lower():
-                    avail_secs = sorted(df_master[(df_master['Program'] == t_prog_sf) & (df_master['Semester'] == f"Semester {t_sem_sf}") & (df_master['Course Alias'] == t_course_sf)]['Section'].unique().tolist())
-                    t_sec_sf_target = st.selectbox("Select Specific Target Section", avail_secs, key="sf_spec_sec")
-
-            if st.button("🔍 Evaluate Enrollment Feasibility", type="primary", use_container_width=True):
-                def parse_interval_sf(time_str):
-                    if pd.isna(time_str): return None
-                    m = re.match(r"([A-Za-z]+)\s*\(\s*(\d{2}):(\d{2})\s*-\s*(\d{2}):(\d{2})\s*\)", time_str)
-                    if not m: return None
-                    day, h1, m1, h2, m2 = m.groups()
-                    return {"day": day, "start": int(h1)*60+int(m1), "end": int(h2)*60+int(m2), "str": time_str}
-
-                def times_overlap_sf(t1, t2):
-                    if t1["day"] != t2["day"]: return False
-                    return t1["start"] < t2["end"] and t2["start"] < t1["end"]
-
-                def get_nuance_sf(s_t, t_t, s_course, t_course):
-                    if s_t["start"] <= t_t["start"] and s_t["end"] >= t_t["end"]:
-                        return f"Your course [{s_course}] ({s_t['str']}) fully overlaps/covers target session ({t_t['str']})"
-                    elif t_t["start"] <= s_t["start"] and t_t["end"] >= s_t["end"]:
-                        return f"Target session ({t_t['str']}) fully covers your course [{s_course}] ({s_t['str']})"
-                    else:
-                        return f"Your course [{s_course}] ({s_t['str']}) partially overlaps with target session ({t_t['str']})"
-
-                target_sections_sf = []
-                if "all" in sec_scope_sf.lower():
-                    target_sections_sf = sorted(df_master[(df_master['Program'] == t_prog_sf) & (df_master['Semester'] == f"Semester {t_sem_sf}")]['Section'].unique().tolist())
+        with tab_enrol:
+            st.markdown("Can a student of one section also take courses taught elsewhere (e.g. a repeat course)? Lists every combination of sections that fits, and what to drop if none does.")
+            c1, c2 = st.columns(2)
+            g = c1.selectbox("Student's section", groups, format_func=glabel, key="tb_en_g")
+            all_courses = sorted({(s.program, s.semester, s.alias) for s in tt.sessions})
+            wanted = c2.multiselect("Courses to add", all_courses, format_func=lambda c: f"{c[2]} ({c[0]} S{c[1]})", key="tb_en_w")
+            drop = st.multiselect("Courses the student drops (optional)", tt.courses_of(g), key="tb_en_d")
+            if st.button("🔍 Check enrolment", type="primary", key="tb_en_go", disabled=not wanted):
+                r = tt.enrolment_options(g, wanted, drop)
+                if r["fits"]:
+                    st.success(f"✅ Yes: {len(r['fits'])} way(s) fit.")
+                    show_sessions([{c: f"Section {sec}" for c, sec in combo.items()} for combo in r["fits"]])
                 else:
-                    target_sections_sf = [t_sec_sf_target]
-
-                for t_sec_item in target_sections_sf:
-                    st.markdown(f"##### Evaluating Section {t_sec_item}...")
-                    s_evs_active = df_master[(df_master["Program"] == s_prog_sf) & (df_master["Semester"] == s_sem_str_sf) & (df_master["Section"] == s_sec_sf)].copy()
-                    if dropped_courses_sf:
-                        s_evs_active = s_evs_active[~s_evs_active['Course Alias'].isin(dropped_courses_sf)]
-
-                    t_evs_target = df_master[(df_master["Program"] == t_prog_sf) & (df_master["Semester"] == f"Semester {t_sem_sf}") & (df_master["Section"] == t_sec_item) & (df_master["Course Alias"] == t_course_sf)]
-
-                    conflicts_sf = []
-                    for _, t_ev in t_evs_target.iterrows():
-                        t_t = parse_interval_sf(t_ev["Assigned Interval"])
-                        if not t_t: continue
-                        for _, s_ev in s_evs_active.iterrows():
-                            s_t = parse_interval_sf(s_ev["Assigned Interval"])
-                            if not s_t: continue
-                            if times_overlap_sf(s_t, t_t):
-                                reason = get_nuance_sf(s_t, t_t, s_ev['Course Alias'], t_course_sf)
-                                conflicts_sf.append({"day": t_t["day"], "reason": reason})
-
-                    st.markdown(f"**Target Enrollment:** {t_prog_sf} Semester {t_sem_sf} Section {t_sec_item} - Course: `[{t_course_sf}]`")
-                    if dropped_courses_sf:
-                        st.markdown(f"**Dropped Courses:** {', '.join(dropped_courses_sf)} (Slots freed)")
-
-                    if not conflicts_sf:
-                        st.success(f"✅ RESULT: YES, you can enroll in [{t_course_sf}]! No time conflicts found.")
+                    st.error("❌ No combination of sections fits as things stand.")
+                    for course_name, per in r["blocked_by"].items():
+                        st.markdown(f"**{course_name}**")
+                        for sec, hits in per.items():
+                            st.markdown(f"- Section {sec}: " + ("fits on its own" if not hits else "clashes with " + "; ".join(hits)))
+                    if r["drop_to_fit"]:
+                        st.info("💡 Dropping one of these makes it fit:")
+                        for d in r["drop_to_fit"]:
+                            st.markdown(f"- Drop **{', '.join(d['drop'])}** → " + " | ".join(
+                                ", ".join(f"{c} sec {s}" for c, s in combo.items()) for combo in d["fits"]))
                     else:
-                        st.error(f"❌ RESULT: NO, you cannot enroll in [{t_course_sf}] as scheduled.")
-                        for conf in conflicts_sf:
-                            st.markdown(f"&nbsp;&nbsp;&nbsp;&nbsp;• **[{conf['day']}]** {conf['reason']}")
-                    st.markdown("---")
+                        st.warning("Dropping up to two of the student's own courses doesn't help either.")
 
-        with tool_tab3:
-            st.markdown("#### Lock & Local Constraint Generator Tool")
-            st.write("Generate rows from your current `semester_timetable.xlsx` that you can paste into your input file to lock sessions where they are now.")
+        with tab_slot:
+            st.markdown("Times when the chosen sections and teachers are all free, no break is hit, and a suitable room is open.")
+            c1, c2 = st.columns(2)
+            sg = c1.multiselect("Sections", groups, format_func=glabel, key="tb_fs_g")
+            stt = c2.multiselect("Teachers", tt.teachers(), key="tb_fs_t")
+            c3, c4, c5 = st.columns(3)
+            length = c3.selectbox("Length", [60, 90, 120, 150, 180], index=1, format_func=lambda m: f"{m // 60}h{m % 60:02d}" if m % 60 else f"{m // 60} h", key="tb_fs_len")
+            kind = c4.selectbox("Room", ["Theory", "Lab"], key="tb_fs_kind")
+            equip = sorted({e for r in tt.problem.rooms.values() for e in r.equipment}) if tt.problem else []
+            need = c5.multiselect("Lab equipment", equip, key="tb_fs_eq", disabled=kind != "Lab")
+            if st.button("🔍 Find free times", type="primary", key="tb_fs_go", disabled=not (sg or stt)):
+                slots = tt.find_slots(length, sg, stt, kind=kind, equipment=need if kind == "Lab" else None)
+                if slots:
+                    st.success(f"✅ {len(slots)} start time(s) work" + (" (first 40)" if len(slots) >= 40 else ""))
+                    show_sessions([{"Day": s["day"], "Time": f"{s['start']}-{s['end']}", "Free rooms": ", ".join(s["rooms"])} for s in slots])
+                else:
+                    st.error("❌ No common free time with a suitable room.")
 
-            export_type = st.selectbox("Constraint Format to Generate", ["TimeLocks (fix these sessions at their times)", "Allowed rooms (for the Curriculum's Theory Rooms / Lab Rooms columns)"], key="cg_type")
-            
-            if st.button("📝 Generate Constraint Rows", type="primary", use_container_width=True):
-                rows_output = []
-                for _, row in df_master.iterrows():
-                    prog = row.get("Program", "")
-                    sem_raw = str(row.get("Semester", ""))
-                    sem = sem_raw.replace("Semester", "").strip()
-                    alias = row.get("Course Alias", "")
-                    sec = row.get("Section", "")
-                    etype = row.get("Type", "Theory")
-                    room = row.get("Room Assignment", "")
-                    interval = row.get("Assigned Interval", "")
-                    eid = str(row.get("Event ID", ""))
-                    
-                    if export_type.startswith("Allowed rooms"):
-                        rows_output.append({
-                            "Course Alias": alias,
-                            "Type": etype,
-                            "Allowed Room(s)": room
-                        })
-                    else:
-                        day_val = ""
-                        start_val = ""
-                        if pd.notna(interval):
-                            m = re.match(r"([A-Za-z]+)\s*\(\s*(\d{2}:\d{2})\s*-\s*(\d{2}:\d{2})\s*\)", str(interval))
-                            if m:
-                                day_val, start_val, _ = m.groups()
+        with tab_rooms:
+            st.markdown("Rooms that are open and not booked over a given time.")
+            busy = tt.busiest_times(3)
+            st.caption("Busiest times this week: " + "; ".join(f"{b['day']} {b['start']} ({b['rooms_in_use']} rooms in use)" for b in busy))
+            c1, c2, c3, c4 = st.columns(4)
+            days = tt.settings.working_days if tt.settings else ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
+            day = c1.selectbox("Day", days, key="tb_fr_day")
+            lo, hi = tt._day_window()
+            times = [hhmm(m) for m in range(lo, hi + 1, 30)]
+            start = c2.selectbox("From", times[:-1], key="tb_fr_s")
+            end = c3.selectbox("To", [t for t in times if t > start], key="tb_fr_e")
+            kind = c4.selectbox("Kind", ["Any", "Theory", "Lab"], key="tb_fr_k")
+            rooms = tt.free_rooms(day, start, end, None if kind == "Any" else kind)
+            st.markdown(f"**{len(rooms)} free room(s)** on {day} {start}-{end}")
+            show_sessions(rooms, "No room is free then.")
 
-                        session_val = ""
-                        if "_sess" in eid:
-                            parts = eid.split("_sess")
-                            if len(parts) > 1 and parts[-1].isdigit():
-                                session_val = parts[-1]
+        with tab_week:
+            c1, c2 = st.columns([1, 2])
+            what = c1.radio("Week of", ["Section", "Teacher", "Room"], key="tb_wk_k")
+            if what == "Section":
+                pick = c2.selectbox("Section", groups, format_func=glabel, key="tb_wk_g")
+                rows = tt.week_of(group=pick)
+            elif what == "Teacher":
+                pick = c2.selectbox("Teacher", tt.teachers(), key="tb_wk_t")
+                rows = tt.week_of(teacher=pick)
+            else:
+                pick = c2.selectbox("Room", tt.rooms(), key="tb_wk_r")
+                rows = tt.week_of(room=pick)
+            show_sessions([s.as_dict() for s in rows])
 
-                        if export_type.startswith("TimeLocks"):
-                            rows_output.append({
-                                "Program": prog, "Semester": sem, "Course Alias": alias, "Section": sec, "Type": etype,
-                                "Session": session_val, "Mode": "Fixed", "Day": day_val, "Start": start_val,
-                                "Window Start": "", "Window End": ""
-                            })
-                        else:
-                            rows_output.append({
-                                "Program": prog, "Semester": sem, "Course Alias": alias, "Section": sec, "Type": etype,
-                                "Day": day_val, "Start": start_val, "Session": session_val,
-                                "Window Start": "", "Window End": "", "Sequential": ""
-                            })
-                
-                df_res_gen = pd.DataFrame(rows_output).drop_duplicates()
-                st.dataframe(df_res_gen, use_container_width=True)
-                
-                st.markdown("##### 📋 Copyable Format (Tab-Separated for Excel)")
-                tsv_data = df_res_gen.to_csv(sep="\t", index=False)
-                st.text_area("Select all and copy (Ctrl+C)", value=tsv_data, height=200)
-                st.info("💡 Paste TimeLocks rows into the TimeLocks sheet of timetable_input.xlsx; copy allowed rooms into the Theory Rooms / Lab Rooms columns of its Curriculum sheet.")
+        with tab_lock:
+            st.markdown("Rows to paste into the workbook, to fix chosen sessions where they are now.")
+            c1, c2, c3 = st.columns(3)
+            f_sem = c1.multiselect("Semesters", sem_keys, format_func=lambda k: f"{k[0]} S{k[1]}", key="tb_lk_s")
+            f_course = c2.multiselect("Courses", sorted({s.alias for s in tt.sessions}), key="tb_lk_c")
+            fmt = c3.selectbox("Format", ["TimeLocks rows", "Room rows (Theory/Lab Rooms columns)"], key="tb_lk_f")
+            chosen = [s for s in tt.sessions if (not f_sem or (s.program, s.semester) in f_sem) and (not f_course or s.alias in f_course)]
+            rows = []
+            for s in sorted(chosen, key=lambda s: (s.program, s.semester, s.alias, s.section, s.type)):
+                m = re.search(r"_sess(\d+)$", s.id)
+                if fmt.startswith("TimeLocks"):
+                    rows.append({"Program": s.program, "Semester": s.semester, "Course Alias": s.alias, "Section": s.section,
+                                 "Type": s.type, "Session": m.group(1) if m else "", "Mode": "Fixed", "Day": s.day,
+                                 "Start": hhmm(s.start), "Window Start": "", "Window End": ""})
+                else:
+                    rows.append({"Program": s.program, "Semester": s.semester, "Course Alias": s.alias, "Section": s.section,
+                                 "Type": s.type, "Room": s.room})
+            df_rows = pd.DataFrame(rows).drop_duplicates()
+            st.caption(f"{len(df_rows)} row(s)")
+            show_sessions(df_rows.to_dict("records"))
+            if len(df_rows):
+                st.text_area("Tab-separated, to paste into Excel", df_rows.to_csv(sep="\t", index=False), height=160, key="tb_lk_txt")
 
 st.markdown("---")
 col_prev, col_next = st.columns([1, 1])
