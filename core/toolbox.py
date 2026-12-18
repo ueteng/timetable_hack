@@ -163,10 +163,12 @@ class Timetable:
         return sorted(out, key=lambda s: (DAYS.index(s.day), s.start))
 
     def offering(self, program, semester, alias):
-        """Sections that teach a course: {section as written: [sessions]}."""
+        """Sections that teach a course: {section as written: [sessions]}. A section variant
+        of the course (alias "IC-D" for "IC") counts as the same course."""
         out = {}
+        a = alias.lower()
         for s in self.sessions:
-            if s.program == program and s.semester == int(semester) and s.alias.lower() == alias.lower():
+            if s.program == program and s.semester == int(semester) and (s.alias.lower() == a or s.alias.lower().startswith(a + "-")):
                 out.setdefault(s.section, []).append(s)
         return out
 

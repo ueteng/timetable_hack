@@ -2,6 +2,7 @@ import streamlit as st
 import pandas as pd
 import os
 import shutil
+import requests
 import sys
 import io
 import json
@@ -75,7 +76,7 @@ if "scheduler_running" not in st.session_state:
     st.session_state.scheduler_running = False
 
 if "scheduler_logs_raw" not in st.session_state:
-    st.session_state.scheduler_logs_raw = "[INFO] Scheduler idle. Click 'Start Scheduler Generation' to execute core/scheduler.py.\n"
+    st.session_state.scheduler_logs_raw = "Idle. Press Start to run.\n"
 
 if "execution_success" not in st.session_state:
     st.session_state.execution_success = False
@@ -456,7 +457,28 @@ elif page == PAGE_INPUTS:
 # --- STEP 2: RUN SCHEDULER ---
 elif page == PAGE_RUN:
     st.subheader("🚀 Run the optimiser")
-    st.write("Execute `core/scheduler.py` directly. Latest logs naturally appear at the bottom with auto-scrolling.")
+    st.write("Builds a complete, clash-free timetable first, then keeps improving it. Every timetable shown is usable; "
+             "stop whenever it is good enough.")
+    RUN_MODES = {"Brand New Run": "📅 New timetable in the real rooms",
+                 "Room Planning": "🏗️ Room planning: fewest rooms of each kind",
+                 "Re-run (Minimize Changes / Stable Update)": "🔁 Re-run: change as little as possible",
+                 "Relabelling Mode": "🏷️ Relabel teachers only (no solving)"}
+    cur_mode = st.session_state.config.get("schedule_mode", "Brand New Run")
+    if cur_mode not in RUN_MODES:
+        cur_mode = "Brand New Run"
+    q1, q2, q3 = st.columns([2, 1, 1])
+    new_mode = q1.selectbox("What to do", list(RUN_MODES), index=list(RUN_MODES).index(cur_mode), format_func=RUN_MODES.get,
+                            key="run_mode", disabled=st.session_state.scheduler_running)
+    new_min = q2.number_input("Time limit (minutes)", min_value=0.5, max_value=60.0, step=0.5,
+                              value=float(st.session_state.config.get("solver_max_minutes", 3.0) or 3.0),
+                              key="run_minutes", disabled=st.session_state.scheduler_running)
+    q3.caption(f"Solver workers: {st.session_state.config.get('solver_workers', 4) or 'all'}  \n"
+               "More options under Inputs → Advanced settings.")
+    if new_mode != cur_mode or float(new_min) != float(st.session_state.config.get("solver_max_minutes", 0) or 0):
+        st.session_state.config["schedule_mode"] = new_mode
+        st.session_state.config["solver_max_minutes"] = float(new_min)
+        with open("config.json", "w", encoding="utf-8") as f:
+            json.dump(st.session_state.config, f, indent=4)
     
     missing_files = [] if os.path.exists(WORKBOOK_FILE) else ["Timetable input workbook"]
     
@@ -466,9 +488,9 @@ elif page == PAGE_RUN:
         col_ctrl1, col_ctrl2 = st.columns([1, 1])
         
         with col_ctrl1:
-            start_btn = st.button("🚀 Start Scheduler Generation", type="primary", disabled=st.session_state.scheduler_running, use_container_width=True)
+            start_btn = st.button("🚀 Start", type="primary", disabled=st.session_state.scheduler_running, use_container_width=True)
         with col_ctrl2:
-            stop_btn = st.button("⏹️ Stop & Save Solution", type="secondary", disabled=not st.session_state.scheduler_running, use_container_width=True)
+            stop_btn = st.button("⏹️ Stop & Save", type="secondary", disabled=not st.session_state.scheduler_running, use_container_width=True)
             
         if start_btn:
             while not st.session_state.log_queue.empty():
@@ -481,6 +503,7 @@ elif page == PAGE_RUN:
             st.session_state.scheduler_logs_raw = init_msg
             st.session_state.scheduler_running = True
             st.session_state.execution_success = False
+            st.session_state.run_started = time.time()
             
             try:
                 if os.name == 'nt':
@@ -556,50 +579,70 @@ elif page == PAGE_RUN:
                 st.session_state.execution_success = True
                 exit_msg = f"[INFO] Scheduler process exited with code {retcode}.\n"
                 st.session_state.scheduler_logs_raw += exit_msg
+                st.session_state.pop("_cache", None)      # new results: refresh the dashboard and views
+                st.rerun()
 
-        status_label = "Running 🟢" if st.session_state.scheduler_running else ("Completed 🏁" if st.session_state.execution_success else "Idle ⏸️")
-        st.metric("Scheduler Status", status_label)
+        from core.progress import summarise
+        import html as _html
+        prog = summarise(st.session_state.scheduler_logs_raw)
+        running = st.session_state.scheduler_running
+        elapsed = time.time() - st.session_state.get("run_started", time.time()) if running else None
 
-        st.markdown("### Live Terminal Log Output (Newest at Bottom)")
-        
-        log_html = f"""
-        <!DOCTYPE html>
-        <html>
-        <head>
-        <style>
-            body {{
-                background-color: #0e1117;
-                color: #e6edf3;
-                font-family: 'Source Code Pro', Consolas, Monaco, monospace;
-                font-size: 13px;
-                margin: 0;
-                padding: 12px;
-                border-radius: 6px;
-            }}
-            pre {{
-                margin: 0;
-                white-space: pre-wrap;
-                word-wrap: break-word;
-            }}
-        </style>
-        </head>
-        <body>
-            <pre>{st.session_state.scheduler_logs_raw}</pre>
-            <script>
-                function scrollToBottom() {{
-                    window.scrollTo(0, document.body.scrollHeight);
-                }}
-                scrollToBottom();
-                window.onload = scrollToBottom;
-                setTimeout(scrollToBottom, 50);
-            </script>
-        </body>
-        </html>
-        """
-        components.html(log_html, height=600, scrolling=True)
+        if running:
+            st.info(f"⏳ **{prog['phase']}** · {elapsed:.0f} s so far. Press **Stop & Save** whenever the result is good enough.")
+        elif prog["error"] and not prog["points"] and not prog["rooms"]:
+            st.error(f"❌ {prog['error']}")
+        elif prog["finished"] or st.session_state.execution_success:
+            st.success("🏁 Finished. See **Timetables**, **Results & audit** and the **Dashboard**."
+                       + (f" Saved as `{prog['saved']}`." if prog["saved"] else ""))
+        else:
+            st.caption("Idle. The demo results are already loaded; press Start to build a new timetable live.")
+
+        if prog["points"]:
+            last = prog["points"][-1]
+            gap = last["penalty"] - last["floor"]
+            c = st.columns(4)
+            c[0].metric("Timetables found", len(prog["points"]),
+                        help="Each one is complete and clash-free; each is better than the one before.")
+            c[1].metric("First timetable after", f"{prog['first_after'] or prog['points'][0]['seconds']} s")
+            c[2].metric("Penalty now", f"{last['penalty']:,}", help="Lower is better.")
+            c[3].metric("Room to improve", f"{gap:,}" if gap else "none 🎯",
+                        help="Penalty now minus the proven floor: no timetable can score below the floor.")
+            chart = pd.DataFrame(prog["points"]).set_index("seconds")[["penalty", "floor"]]
+            chart.columns = ["Penalty of the best timetable", "Proven floor (best possible)"]
+            st.line_chart(chart, height=260, x_label="seconds", y_label="penalty")
+            if prog["breakdown"]:
+                bd = pd.DataFrame(prog["breakdown"])
+                bd = bd[bd["Count"] > 0].copy()
+                if not bd.empty:
+                    bd["Note"] = bd["Unavoidable"].apply(lambda u: f"{int(u)} unavoidable" if pd.notna(u) and u else "")
+                    st.markdown("**Where the penalty comes from now**")
+                    st.dataframe(bd[["Penalty", "Count", "Weight", "Points", "Note"]], hide_index=True, use_container_width=True)
+            for note in prog["notes"]:
+                st.caption("ℹ️ " + note)
+        elif prog["rooms"] or prog["quality"]:
+            c = st.columns(3)
+            if prog["rooms"]:
+                c[0].metric("Fewest rooms found", prog["rooms"][-1]["rooms"], help="Stage 1: theory rooms and labs of every kind together.")
+                c[1].metric("Room solutions", len(prog["rooms"]))
+            if prog["quality"]:
+                c[2].metric("Timetable penalty with those rooms", f"{prog['quality'][-1]['penalty']:,}")
+            if len(prog["rooms"]) > 1:
+                st.line_chart(pd.DataFrame(prog["rooms"]).set_index("solution")[["rooms"]], height=200, x_label="solution", y_label="rooms")
+            if len(prog["quality"]) > 1:
+                st.line_chart(pd.DataFrame(prog["quality"]).set_index("solution")[["penalty"]], height=200, x_label="solution", y_label="penalty")
+
+        with st.expander("🖥️ Full solver log", expanded=False):
+            log_html = f"""<!DOCTYPE html><html><head><style>
+            body{{background:#0e1117;color:#e6edf3;font-family:'Source Code Pro',Consolas,Monaco,monospace;font-size:12px;margin:0;padding:12px}}
+            pre{{margin:0;white-space:pre-wrap;word-wrap:break-word}}</style></head>
+            <body><pre>{_html.escape(st.session_state.scheduler_logs_raw)}</pre>
+            <script>window.scrollTo(0,document.body.scrollHeight);setTimeout(()=>window.scrollTo(0,document.body.scrollHeight),50);</script>
+            </body></html>"""
+            components.html(log_html, height=420, scrolling=True)
 
         if st.session_state.scheduler_running:
-            workspace.pause(0.4)
+            workspace.pause(1.0)
             st.rerun()
 
 # --- STEP 3: EXPORT RESULTS & VERIFY ---
@@ -980,8 +1023,97 @@ elif page == PAGE_TT:
 # --- ASSISTANT ---
 elif page == PAGE_AI:
     st.subheader("🤖 Assistant")
-    st.info("The AI assistant is coming next: ask about clashes, enrolment, free slots and rooms in plain words, "
-            "and turn plain-word rules into workbook rows.")
+    st.caption("Ask in plain words. The assistant answers by running the toolbox on *your* timetable and workbook, "
+               "so its facts come from the data, not from guesses. Every lookup it makes is listed under its answer.")
+    from core.assistant import Tools, ask, apply_proposal, AssistantError
+
+    def _secret(name):
+        try:
+            if name in st.secrets:
+                return st.secrets[name]
+        except Exception:
+            pass
+        return os.environ.get(name)
+
+    api_key = _secret("GROQ_API_KEY")
+    model = _secret("GROQ_MODEL")
+    tt = load_tt()
+    hist = st.session_state.setdefault("ai_history", [])
+    proposals = st.session_state.setdefault("ai_proposals", [])
+
+    if not api_key:
+        st.warning("No AI key is set. Add GROQ_API_KEY to the app's secrets (Streamlit: Manage app → Settings → Secrets).")
+    elif tt is None:
+        st.info("Build a timetable first (Run page); the assistant answers questions about it.")
+    else:
+        examples = ["Can a BSEE 5 A student also take Microcontrollers and IC from semester 4?",
+                    "When are BSEE 3 A and Dr. Rabia Anwar both free for 90 minutes?",
+                    "Which labs are free on Tuesday 10:00-11:30?",
+                    "Dr. Farah Naz can't teach on Thursday mornings until 12. Add that rule.",
+                    "How good is the current timetable, and what could still improve?",
+                    "Show Engr. Komal Shah's week."]
+        if not hist:
+            st.markdown("**Try one of these:**")
+            cols = st.columns(2)
+            for i, q in enumerate(examples):
+                if cols[i % 2].button(q, key=f"ai_ex_{i}", use_container_width=True):
+                    st.session_state.ai_pending = q
+                    st.rerun()
+
+        for m in hist:
+            with st.chat_message(m["role"]):
+                st.markdown(m["content"])
+                if m.get("calls"):
+                    with st.expander(f"🔧 {len(m['calls'])} lookup(s) behind this answer"):
+                        for c in m["calls"]:
+                            args = ", ".join(f"{k}={v}" for k, v in c["args"].items())
+                            err = c["result"].get("error") if isinstance(c["result"], dict) else None
+                            st.markdown(f"- `{c['tool']}`({args})" + (f" → ⚠️ {err}" if err else ""))
+
+        for i, p in enumerate(proposals):
+            if p.get("applied"):
+                continue
+            with st.container(border=True):
+                st.markdown(f"**📝 Proposed workbook change:** {p['summary']}  \n"
+                            f"<span class='muted'>Sheet {p['sheet']}" + (f" · {p['reason']}" if p.get("reason") else "") + "</span>",
+                            unsafe_allow_html=True)
+                a1, a2 = st.columns(2)
+                if a1.button("✅ Apply to the workbook", key=f"ai_apply_{i}", type="primary", use_container_width=True):
+                    backup = apply_proposal(p, WORKBOOK_FILE)
+                    p["applied"] = True
+                    st.session_state.pop("_cache", None)
+                    st.success(f"Applied (old workbook kept as {backup}). Run again to get a timetable that follows it.")
+                if a2.button("✖️ Discard", key=f"ai_drop_{i}", use_container_width=True):
+                    p["applied"] = True
+                    st.rerun()
+
+        prompt = st.chat_input("Ask about clashes, enrolment, free times, rooms, or tell it a new rule…")
+        prompt = prompt or st.session_state.pop("ai_pending", None)
+        if prompt:
+            hist.append({"role": "user", "content": prompt})
+            with st.chat_message("user"):
+                st.markdown(prompt)
+            with st.chat_message("assistant"):
+                status = st.status("Thinking…", expanded=False)
+                tools = Tools(tt, WORKBOOK_FILE)
+                try:
+                    answer, calls, used = ask([{"role": m["role"], "content": m["content"]} for m in hist], tools, api_key,
+                                              model, on_tool=lambda n, a: status.write(f"🔧 {n}"))
+                    status.update(label=f"Done · {len(calls)} lookup(s) · {used}", state="complete")
+                except AssistantError as e:
+                    answer, calls = f"Sorry, the AI service returned an error: {e}", []
+                    status.update(label="Error", state="error")
+                except requests.RequestException as e:
+                    answer, calls = f"Sorry, I could not reach the AI service ({type(e).__name__}). Try again.", []
+                    status.update(label="Error", state="error")
+                hist.append({"role": "assistant", "content": answer or "(no answer)", "calls": calls})
+                proposals.extend(tools.proposals)
+            st.rerun()
+
+        if hist and st.button("🧹 New conversation"):
+            st.session_state.ai_history = []
+            st.session_state.ai_proposals = []
+            st.rerun()
 
 # --- HISTORY ---
 elif page == PAGE_HISTORY:
