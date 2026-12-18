@@ -219,7 +219,7 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
         .day-grid table {{ table-layout: fixed; width: 100%; }}
         .session-card > div {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
         .event-cell .session-card {{ padding-left: 6px; padding-right: 4px; }}
-        @media (min-width:768px) {{ .filters-panel {{ width: 15rem; flex: 0 0 15rem; }} }}
+        @media (min-width:768px) {{ .filters-panel {{ width: 17.5rem; flex: 0 0 17.5rem; }} }}
         .filters-hidden {{ display: none !important; }}
         .session-card {{ border-radius: 6px; min-height: 52px; line-height: 1.25; }}
         .event-cell {{ vertical-align: middle; }}
