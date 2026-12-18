@@ -56,7 +56,7 @@ One Excel workbook in (rooms, curriculum, teachers, rules), and the app produces
 | F8 | Toolbox: clashes, enrolment options, free slots, free rooms | ✅ |
 | F9 | AI assistant: plain-word questions answered from the data, every lookup listed | ✅ |
 | F10 | AI assistant: plain-word rules become proposed workbook changes, applied on click, old workbook backed up | ✅ |
-| F11 | Run history with labels; restore any earlier run | ✅ |
+| F11 | Run history with labels and downloads; re-run close to any earlier run | ✅ |
 | F12 | Each visitor gets a private workspace without login, kept for 3 days | ✅ |
 
 ### 4.2 Non-functional

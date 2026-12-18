@@ -1,4 +1,5 @@
 import openpyxl
+import html as html_mod
 import json
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -213,6 +214,13 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {{
             background: #94a3b8;
         }}
+        .slot-col {{ width: 38px; min-width: 38px; padding: 6px 0 !important; font-size: 10px !important; }}
+        .room-col {{ width: 6.5rem !important; }}
+        .day-grid table {{ table-layout: fixed; width: 100%; }}
+        .session-card > div {{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }}
+        .event-cell .session-card {{ padding-left: 6px; padding-right: 4px; }}
+        @media (min-width:768px) {{ .filters-panel {{ width: 15rem; flex: 0 0 15rem; }} }}
+        .filters-hidden {{ display: none !important; }}
         .session-card {{ border-radius: 6px; min-height: 52px; line-height: 1.25; }}
         .event-cell {{ vertical-align: middle; }}
         .event-cell.filtered-out {{
@@ -276,6 +284,7 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
             <p class="text-xs text-slate-400 mt-0.5">{department_name} — Dynamic Viewing Engine</p>
         </div>
         <div class="flex gap-2">
+            <button onclick="toggleFilters()" id="filters-toggle" class="bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-md transition duration-150 flex items-center gap-1.5">☰ Hide filters</button>
             <button onclick="printCurrentDay()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-4 py-2 rounded-lg shadow-md transition duration-150 flex items-center gap-1.5">
                 🖨️ Print Current View
             </button>
@@ -286,7 +295,7 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
     </header>
 
     <div class="flex-1 flex flex-col lg:flex-row no-print">
-        <aside class="w-full lg:w-80 bg-slate-800 border-r border-slate-700 p-6 flex flex-col gap-6 overflow-y-auto">
+        <aside id="filters-panel" class="filters-panel w-full lg:w-80 bg-slate-800 border-r border-slate-700 p-6 flex flex-col gap-6 overflow-y-auto">
             <div>
                 <h2 class="text-sm font-bold tracking-wider text-slate-400 uppercase mb-3">Quick Actions</h2>
                 <div class="grid grid-cols-2 gap-2">
@@ -381,11 +390,11 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
         html_content += f'            <table class="min-w-full border-collapse" id="table-{day_name}">\n'
         html_content += f'                <thead>\n'
         html_content += f'                    <tr class="bg-slate-800/80 border-b border-slate-700">\n'
-        html_content += f'                        <th class="p-3 text-left font-bold text-xs uppercase tracking-wider text-slate-400 w-32 border-r border-slate-700">Room / Lab</th>\n'
+        html_content += f'                        <th class="p-3 text-left font-bold text-xs uppercase tracking-wider text-slate-400 room-col border-r border-slate-700">Room / Lab</th>\n'
         
         day_slots = [s for s in slot_info if s["day"] == day_name]
         for slot in day_slots:
-            html_content += f'                        <th class="p-2 text-center text-xs font-semibold text-slate-300 border-r border-slate-700 w-32">{slot["start"]}</th>\n'
+            html_content += f'                        <th class="p-2 text-center text-xs font-semibold text-slate-300 border-r border-slate-700 slot-col">{slot["start"]}</th>\n'
         html_content += f'                    </tr>\n'
         html_content += f'                </thead>\n'
         html_content += f'                <tbody class="divide-y divide-slate-700">\n'
@@ -401,7 +410,7 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
                     
             row_bg = 'bg-slate-800/30' if r_type == 'Lab' else 'bg-slate-800'
             html_content += f'                    <tr class="{row_bg}">\n'
-            html_content += f'                        <td class="p-3 text-xs border-r border-slate-700 font-bold text-white">{r_name}<br><span class="text-[10px] text-slate-400 font-normal">({r_type})</span></td>\n'
+            html_content += f'                        <td class="p-3 text-xs border-r border-slate-700 font-bold text-white room-col">{r_name}<br><span class="text-[10px] text-slate-400 font-normal">({r_type})</span></td>\n'
             
             c_idx = 0
             while c_idx < len(day_slots):
@@ -415,7 +424,7 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
                     
                     edge = _darker(color)
                     html_content += f'                        <td colspan="{dur}" class="p-1 border-r border-slate-700 event-cell" '
-                    html_content += f'data-day="{day_name}" data-program="{ev_here["program"]}" data-semester="{ev_here["semester"]}" data-section="{ev_here["section"]}" data-teacher="{ev_here["teacher"]}">'
+                    html_content += f'data-day="{day_name}" data-program="{ev_here["program"]}" data-semester="{ev_here["semester"]}" data-section="{ev_here["section"]}" data-teacher="{ev_here["teacher"]}" title="{html_mod.escape(ev_here["course_name"] + " | " + str(ev_here["program"]) + " S" + str(ev_here["semester"]) + " Sec " + str(ev_here["section"]) + " | " + str(ev_here["teacher"]))}">'
                     html_content += f'                            <div class="text-left rounded px-2 py-1.5 shadow-sm text-slate-900 overflow-hidden h-full flex flex-col justify-center session-card" style="background-color: {color}; border-left: 4px solid {edge};">\n'
                     html_content += f'                                <div class="font-bold text-[10px] leading-tight truncate">{ev_here["course_name"]}</div>\n'
                     html_content += f'                                <div class="text-[9px] font-medium mt-0.5">{ev_here["program"]} S{ev_here["semester"]} Sec {ev_here["section"]} ({ev_here["type"]})</div>\n'
@@ -475,6 +484,12 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
                 cb.checked = checked;
             });
             applyFilters();
+        }
+
+        function toggleFilters() {
+            const panel = document.getElementById('filters-panel');
+            const hidden = panel.classList.toggle('filters-hidden');
+            document.getElementById('filters-toggle').textContent = hidden ? '☰ Show filters' : '☰ Hide filters';
         }
 
         function switchSidebarTab(tab) {
