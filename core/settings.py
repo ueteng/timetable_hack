@@ -1,5 +1,6 @@
 """Builds Settings from config.json (written by the app) and, for the new
 workbook, its Settings sheet (institutional rules)."""
+import os
 from core.config_loader import load_config
 from core.input_model import Settings, TimeRule
 from core import timeparse as tp
@@ -23,6 +24,10 @@ def settings_from_config(config=None):
     s.gap_threshold_slots = int(config.get("GAP_THRESHOLD_SLOTS", s.gap_threshold_slots))
     s.solver_max_time = float(config.get("solver_max_time", s.solver_max_time))
     s.solver_max_minutes = float(config.get("solver_max_minutes", s.solver_max_minutes))
+    s.solver_workers = int(config.get("solver_workers", s.solver_workers))
+    if os.environ.get("TIMETABLE_SOLVER_WORKERS"):     # the host may cap it for everyone
+        cap = int(os.environ["TIMETABLE_SOLVER_WORKERS"])
+        s.solver_workers = min(s.solver_workers, cap) if s.solver_workers else cap
     s.planning_spare_check = bool(config.get("planning_spare_check", s.planning_spare_check))
     s.rerun_baseline = str(config.get("rerun_baseline", s.rerun_baseline) or "")
     s.rerun_keep = bool(config.get("rerun_keep", s.rerun_keep))

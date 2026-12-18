@@ -21,7 +21,7 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = os.environ.get("TIMETABLE_WORKSPACES", os.path.join(ROOT, "workspaces"))
 EXAMPLE = os.path.join(ROOT, "examples", "example_bsee.xlsx")
-EXAMPLE_RUNS = os.path.join(ROOT, "examples", "runs")
+DEMO = os.path.join(ROOT, "examples", "demo")   # ready results: timetable, room plan, run history
 DEFAULT_CONFIG = os.path.join(ROOT, "config.json")
 KEEP_DAYS = float(os.environ.get("TIMETABLE_WORKSPACE_DAYS", "3"))
 
@@ -59,13 +59,13 @@ def ensure(ws_id):
 
 
 def reset(folder):
-    """Puts the example workbook, the default settings and the saved example runs in a folder."""
+    """Puts the example workbook, the default settings and the ready demo results in a folder."""
     if os.path.exists(EXAMPLE):
         shutil.copy(EXAMPLE, os.path.join(folder, "timetable_input.xlsx"))
     if os.path.exists(DEFAULT_CONFIG):
         shutil.copy(DEFAULT_CONFIG, os.path.join(folder, "config.json"))
-    if os.path.isdir(EXAMPLE_RUNS):
-        shutil.copytree(EXAMPLE_RUNS, os.path.join(folder, "runs"), dirs_exist_ok=True)
+    if os.path.isdir(DEMO):
+        shutil.copytree(DEMO, folder, dirs_exist_ok=True)
 
 
 def clean_old(days=KEEP_DAYS):

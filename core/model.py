@@ -522,6 +522,8 @@ def find_first(tm, seconds):
     """Solve the (light) model until its first timetable; returns {event: (start, room)} or {}."""
     solver = cp_model.CpSolver()
     solver.parameters.stop_after_first_solution = True
+    if tm.s.solver_workers > 0:
+        solver.parameters.num_workers = tm.s.solver_workers
     solver.parameters.max_time_in_seconds = max(1.0, seconds)
     solver.parameters.max_deterministic_time = tm.s.solver_max_time
     try:
@@ -548,6 +550,8 @@ def solve(tm, seconds_used=0.0):
     # On this problem one unit can take far longer than a second of real time, so an
     # optional real-time cap (minutes) stops the run as well; whichever comes first wins.
     solver.parameters.max_deterministic_time = tm.s.solver_max_time
+    if tm.s.solver_workers > 0:
+        solver.parameters.num_workers = tm.s.solver_workers
     if tm.s.solver_max_minutes > 0:
         solver.parameters.max_time_in_seconds = max(1.0, tm.s.solver_max_minutes * 60 - seconds_used)
     solver.parameters.log_search_progress = True

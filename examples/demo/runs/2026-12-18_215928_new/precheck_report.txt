@@ -1,0 +1,88 @@
+========================================================================
+PRE-CHECK REPORT
+========================================================================
+Input: timetable_input.xlsx
+Hours 08:00-18:00 (20 slots/day), working days: Monday, Tuesday, Wednesday, Thursday, Friday
+19 rooms, 51 courses, 111 course sections, 218 sessions to schedule, 42 teachers listed, 1 cohort rules, 3 time locks, 2 shared courses
+
+--- Teacher workload vs possible time ---
+  ✅ Teacher Ahmed Raza: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Ayesha Siddiqui: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Bilal Ahmed: 6 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Adnan Riaz: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Dr. Amna Butt: 2 sessions, 8 slots needed / 138 slots possible
+  ✅ Teacher Dr. Fahad Khan: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Dr. Farah Naz: 7 sessions, 22 slots needed / 120 slots possible
+  ✅ Teacher Dr. Hamza Yousaf: 7 sessions, 26 slots needed / 140 slots possible
+  ✅ Teacher Dr. Iqra Saeed: 4 sessions, 18 slots needed / 120 slots possible
+  ✅ Teacher Dr. Junaid Akbar: 4 sessions, 18 slots needed / 120 slots possible
+  ✅ Teacher Dr. Kamran Bashir: 6 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Nadia Hussain: 6 sessions, 20 slots needed / 138 slots possible
+  ✅ Teacher Dr. Rabia Anwar: 5 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Sana Malik: 4 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Tariq Mehmood: 7 sessions, 26 slots needed / 128 slots possible
+  ✅ Teacher Dr. Uzma Perveen: 7 sessions, 24 slots needed / 48 slots possible
+  ✅ Teacher Engr. Arslan Javed: 11 sessions, 64 slots needed / 140 slots possible
+  ✅ Teacher Engr. Danish Kamal: 7 sessions, 40 slots needed / 140 slots possible
+  ✅ Teacher Engr. Fatima Zahra: 9 sessions, 48 slots needed / 140 slots possible
+  ✅ Teacher Engr. Hamid Ali: 6 sessions, 34 slots needed / 140 slots possible
+  ✅ Teacher Engr. Hira Naveed: 3 sessions, 16 slots needed / 140 slots possible
+  ✅ Teacher Engr. Komal Shah: 8 sessions, 42 slots needed / 140 slots possible
+  ✅ Teacher Engr. Mahnoor Asif: 3 sessions, 10 slots needed / 140 slots possible
+  ✅ Teacher Engr. Noor Fatima: 6 sessions, 34 slots needed / 140 slots possible
+  ✅ Teacher Engr. Sameer Butt: 5 sessions, 30 slots needed / 140 slots possible
+  ✅ Teacher Engr. Umair Ghani: 7 sessions, 40 slots needed / 140 slots possible
+  ✅ Teacher Engr. Zubair Ahmed: 10 sessions, 58 slots needed / 140 slots possible
+  ✅ Teacher Faisal Iqbal: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Hassan Nawaz: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Hina Javed: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Imran Qureshi: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Kashif Mirza: 7 sessions, 24 slots needed / 48 slots possible
+  ✅ Teacher Maryam Aslam: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Mehwish Ali: 6 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Omer Shahid: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Prof. Dr. Saleem Akhtar: 2 sessions, 6 slots needed / 12 slots possible
+  ✅ Teacher Rizwan Haider: 5 sessions, 18 slots needed / 48 slots possible
+  ✅ Teacher Saad Hameed: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Sadia Rehman: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Usama Farooq: 4 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Waqar Hussain: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Zainab Tariq: 3 sessions, 12 slots needed / 138 slots possible
+
+--- Restricted sections (cohort rules / locks) workload vs possible time ---
+  ✅ BSEE S3 Sec D: 10 sessions, 36 slots needed / 48 slots possible
+  ✅ BSEE S4 Sec D: 10 sessions, 36 slots needed / 48 slots possible
+  ✅ BSEE S5 Sec D: 10 sessions, 38 slots needed / 48 slots possible
+  ✅ BSEE S6 Sec A: 10 sessions, 46 slots needed / 140 slots possible
+  ✅ BSEE S6 Sec B: 10 sessions, 46 slots needed / 140 slots possible
+  ✅ BSEE S8 Sec A: 9 sessions, 42 slots needed / 140 slots possible
+
+--- Room groups: demand vs open slots (Mon-Fri + the room's weekend days, minus breaks/unavailability) ---
+  ✅ [5 lab rooms]: 4 sessions, 24/552 slots
+  ✅ [Computing-Lab-1, IT-Lab-1, IT-Lab-2, IT-Lab-3]: 5 sessions, 18/454 slots
+  ✅ [Digital-Lab, Embedded-Lab]: 9 sessions, 52/276 slots
+  ✅ [Electronics-Lab]: 14 sessions, 80/138 slots
+  ✅ [Embedded-Lab]: 2 sessions, 12/138 slots
+  ✅ [Embedded-Lab, Robotics-Lab]: 11 sessions, 60/276 slots
+  ✅ [IT-Lab-1, IT-Lab-2, IT-Lab-3]: 25 sessions, 142/316 slots
+  ✅ [Physics-Lab]: 3 sessions, 18/98 slots
+  ✅ [Robotics-Lab]: 7 sessions, 40/138 slots
+  ✅ [9 theory rooms]: 138 sessions, 478/994 slots
+
+--- Room planning estimate: fewest rooms that could hold the hours (before clashes) ---
+  One room offers 49 hours a week on the working days (Mon, Tue, Wed, Thu, Fri, minus breaks).
+  Kind                       Sessions   Hours  At least  Have now
+  Theory rooms                    138     239         5         9
+  Labs (all kinds)                 80     223         5        10
+  Labs with 'circuits'             14      40         1         1
+  Labs with 'digital'              11      32         1         2
+  Labs with 'embedded'             13      36         1         2
+  Labs with 'general'               9      21         1         5
+  Labs with 'it'                   25      71         2         3
+  Labs with 'mechanics'             3       9         1         1
+  Labs with 'robotics'              7      20         1         1
+  'At least' is a minimum from hours alone; clashes between sections and teachers can only
+  raise it. A lab with several items counts once for each item it has.
+
+✅ Pre-check passed (0 warning(s)).
+========================================================================

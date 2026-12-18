@@ -190,6 +190,7 @@ class Settings:
     gap_threshold_slots: int = 4
     solver_max_time: float = 300.0          # CP-SAT deterministic effort units
     solver_max_minutes: float = 0.0         # real-time cap; 0 = none
+    solver_workers: int = 0                 # CP-SAT search workers; 0 = one per CPU core
     planning_spare_check: bool = False      # Room Planning: also try one spare room of each kind
     rerun_baseline: str = ""                # Re-run: run folder (or .xlsx) to stay close to; "" = current file
     rerun_keep: bool = False                # Re-run: keep every session that still fits (hard)

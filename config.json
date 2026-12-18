@@ -33,5 +33,6 @@
     "penalty_room_under_utilization": 500,
     "GAP_THRESHOLD_SLOTS": 4,
     "solver_max_time": 300.0,
-    "solver_max_minutes": 0.0
+    "solver_max_minutes": 3.0,
+    "solver_workers": 4
 }

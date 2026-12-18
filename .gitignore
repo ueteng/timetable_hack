@@ -35,3 +35,9 @@ timetable_input_*.xlsx
 
 # Per-visitor workspaces of the web app
 workspaces/
+
+# ...except the ready demo results that every new workspace starts with
+!/examples/demo/
+!/examples/demo/**
+!/examples/demo/runs/
+!/examples/demo/room_planning/

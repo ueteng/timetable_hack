@@ -1,0 +1,215 @@
+========================================================================
+PRE-CHECK REPORT
+========================================================================
+Input: timetable_input.xlsx
+Hours 08:00-18:00 (20 slots/day), working days: Monday, Tuesday, Wednesday, Thursday, Friday
+19 rooms, 51 courses, 111 course sections, 218 sessions to schedule, 42 teachers listed, 1 cohort rules, 3 time locks, 2 shared courses
+
+--- Teacher workload vs possible time ---
+  ✅ Teacher Ahmed Raza: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Ayesha Siddiqui: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Bilal Ahmed: 6 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Adnan Riaz: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Dr. Amna Butt: 2 sessions, 8 slots needed / 138 slots possible
+  ✅ Teacher Dr. Fahad Khan: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Dr. Farah Naz: 7 sessions, 22 slots needed / 120 slots possible
+  ✅ Teacher Dr. Hamza Yousaf: 7 sessions, 26 slots needed / 140 slots possible
+  ✅ Teacher Dr. Iqra Saeed: 4 sessions, 18 slots needed / 120 slots possible
+  ✅ Teacher Dr. Junaid Akbar: 4 sessions, 18 slots needed / 120 slots possible
+  ✅ Teacher Dr. Kamran Bashir: 6 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Nadia Hussain: 6 sessions, 20 slots needed / 138 slots possible
+  ✅ Teacher Dr. Rabia Anwar: 5 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Sana Malik: 4 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Dr. Tariq Mehmood: 7 sessions, 26 slots needed / 128 slots possible
+  ✅ Teacher Dr. Uzma Perveen: 7 sessions, 24 slots needed / 48 slots possible
+  ✅ Teacher Engr. Arslan Javed: 11 sessions, 64 slots needed / 140 slots possible
+  ✅ Teacher Engr. Danish Kamal: 7 sessions, 40 slots needed / 140 slots possible
+  ✅ Teacher Engr. Fatima Zahra: 9 sessions, 48 slots needed / 140 slots possible
+  ✅ Teacher Engr. Hamid Ali: 6 sessions, 34 slots needed / 140 slots possible
+  ✅ Teacher Engr. Hira Naveed: 3 sessions, 16 slots needed / 140 slots possible
+  ✅ Teacher Engr. Komal Shah: 8 sessions, 42 slots needed / 140 slots possible
+  ✅ Teacher Engr. Mahnoor Asif: 3 sessions, 10 slots needed / 140 slots possible
+  ✅ Teacher Engr. Noor Fatima: 6 sessions, 34 slots needed / 140 slots possible
+  ✅ Teacher Engr. Sameer Butt: 5 sessions, 30 slots needed / 140 slots possible
+  ✅ Teacher Engr. Umair Ghani: 7 sessions, 40 slots needed / 140 slots possible
+  ✅ Teacher Engr. Zubair Ahmed: 10 sessions, 58 slots needed / 140 slots possible
+  ✅ Teacher Faisal Iqbal: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Hassan Nawaz: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Hina Javed: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Imran Qureshi: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Kashif Mirza: 7 sessions, 24 slots needed / 48 slots possible
+  ✅ Teacher Maryam Aslam: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Mehwish Ali: 6 sessions, 18 slots needed / 138 slots possible
+  ✅ Teacher Omer Shahid: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Prof. Dr. Saleem Akhtar: 2 sessions, 6 slots needed / 12 slots possible
+  ✅ Teacher Rizwan Haider: 5 sessions, 18 slots needed / 48 slots possible
+  ✅ Teacher Saad Hameed: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Sadia Rehman: 5 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Usama Farooq: 4 sessions, 16 slots needed / 138 slots possible
+  ✅ Teacher Waqar Hussain: 3 sessions, 12 slots needed / 138 slots possible
+  ✅ Teacher Zainab Tariq: 3 sessions, 12 slots needed / 138 slots possible
+
+--- Restricted sections (cohort rules / locks) workload vs possible time ---
+  ✅ BSEE S3 Sec D: 10 sessions, 36 slots needed / 48 slots possible
+  ✅ BSEE S4 Sec D: 10 sessions, 36 slots needed / 48 slots possible
+  ✅ BSEE S5 Sec D: 10 sessions, 38 slots needed / 48 slots possible
+  ✅ BSEE S6 Sec A: 10 sessions, 46 slots needed / 140 slots possible
+  ✅ BSEE S6 Sec B: 10 sessions, 46 slots needed / 140 slots possible
+  ✅ BSEE S8 Sec A: 9 sessions, 42 slots needed / 140 slots possible
+
+--- Room groups: demand vs open slots (Mon-Fri + the room's weekend days, minus breaks/unavailability) ---
+  ✅ [5 lab rooms]: 4 sessions, 24/552 slots
+  ✅ [Computing-Lab-1, IT-Lab-1, IT-Lab-2, IT-Lab-3]: 5 sessions, 18/454 slots
+  ✅ [Digital-Lab, Embedded-Lab]: 9 sessions, 52/276 slots
+  ✅ [Electronics-Lab]: 14 sessions, 80/138 slots
+  ✅ [Embedded-Lab]: 2 sessions, 12/138 slots
+  ✅ [Embedded-Lab, Robotics-Lab]: 11 sessions, 60/276 slots
+  ✅ [IT-Lab-1, IT-Lab-2, IT-Lab-3]: 25 sessions, 142/316 slots
+  ✅ [Physics-Lab]: 3 sessions, 18/98 slots
+  ✅ [Robotics-Lab]: 7 sessions, 40/138 slots
+  ✅ [9 theory rooms]: 138 sessions, 478/994 slots
+
+--- Room planning estimate: fewest rooms that could hold the hours (before clashes) ---
+  One room offers 49 hours a week on the working days (Mon, Tue, Wed, Thu, Fri, minus breaks).
+  Kind                       Sessions   Hours  At least  Have now
+  Theory rooms                    138     239         5         9
+  Labs (all kinds)                 80     223         5        10
+  Labs with 'circuits'             14      40         1         1
+  Labs with 'digital'              11      32         1         2
+  Labs with 'embedded'             13      36         1         2
+  Labs with 'general'               9      21         1         5
+  Labs with 'it'                   25      71         2         3
+  Labs with 'mechanics'             3       9         1         1
+  Labs with 'robotics'              7      20         1         1
+  'At least' is a minimum from hours alone; clashes between sections and teachers can only
+  raise it. A lab with several items counts once for each item it has.
+
+✅ Pre-check passed (0 warning(s)).
+========================================================================
+
+🏗️ Room Planning: 1 theory room kind and 7 lab kind(s) (C: one kind per equipment set of the labs in the Rooms sheet)
+   • Lab [general+it]: general, it
+   • Lab [general]: general
+   • Lab [digital+embedded]: digital, embedded
+   • Lab [circuits]: circuits
+   • Lab [digital]: digital
+   • Lab [embedded+robotics]: embedded, robotics
+   • Lab [mechanics]: mechanics
+🧩 Building planning model...
+🚀 Solver effort 3000 units, real-time cap 4 min, shared between the stages.
+
+🏗️ Stage 1: fewest rooms of each kind (all rules about people are hard)...
+   🏗️ Solution #1 | rooms: 25 (Theory room: 10, Lab [general+it]: 4, Lab [general]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 2, Lab [embedded+robotics]: 3, Lab [mechanics]: 1)
+   🏗️ Solution #2 | rooms: 23 (Theory room: 10, Lab [general+it]: 4, Lab [general]: 1, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 2, Lab [embedded+robotics]: 2, Lab [mechanics]: 1)
+   🏗️ Solution #3 | rooms: 21 (Theory room: 10, Lab [general+it]: 3, Lab [general]: 1, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 2, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
+   🏗️ Solution #4 | rooms: 17 (Theory room: 7, Lab [general+it]: 2, Lab [general]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
+   🏗️ Solution #5 | rooms: 16 (Theory room: 6, Lab [general+it]: 2, Lab [general]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
+   🏗️ Solution #6 | rooms: 15 (Theory room: 7, Lab [general+it]: 3, Lab [digital+embedded]: 2, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
+   🏗️ Solution #7 | rooms: 12 (Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
+   🏗️ Solution #8 | rooms: 12 (Theory room: 6, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
+   🏗️ Solution #9 | rooms: 11 (Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
+   Stage 1: OPTIMAL after 8.8s, 9 solution(s)
+
+🎨 Stage 2: best timetable with exactly these rooms...
+   🎉 Solution #1 | quality penalty 4195 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #2 | quality penalty 4145 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #3 | quality penalty 4110 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #4 | quality penalty 4105 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #5 | quality penalty 4010 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #6 | quality penalty 3945 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #7 | quality penalty 3125 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #8 | quality penalty 2755 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #9 | quality penalty 2130 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #10 | quality penalty 2080 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #11 | quality penalty 2065 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #12 | quality penalty 2060 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #13 | quality penalty 2045 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #14 | quality penalty 2030 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #15 | quality penalty 1905 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #16 | quality penalty 1890 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #17 | quality penalty 1850 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #18 | quality penalty 1835 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #19 | quality penalty 1820 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #20 | quality penalty 1095 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #21 | quality penalty 1080 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #22 | quality penalty 1065 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #23 | quality penalty 1045 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #24 | quality penalty 1025 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #25 | quality penalty 1005 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #26 | quality penalty 990 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #27 | quality penalty 975 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #28 | quality penalty 960 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #29 | quality penalty 945 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #30 | quality penalty 925 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #31 | quality penalty 910 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #32 | quality penalty 895 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #33 | quality penalty 875 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #34 | quality penalty 855 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #35 | quality penalty 755 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #36 | quality penalty 720 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #37 | quality penalty 700 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #38 | quality penalty 670 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #39 | quality penalty 665 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #40 | quality penalty 655 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #41 | quality penalty 640 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #42 | quality penalty 620 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #43 | quality penalty 605 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #44 | quality penalty 595 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #45 | quality penalty 575 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #46 | quality penalty 555 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #47 | quality penalty 535 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #48 | quality penalty 465 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #49 | quality penalty 450 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #50 | quality penalty 420 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #51 | quality penalty 405 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #52 | quality penalty 390 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #53 | quality penalty 370 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #54 | quality penalty 355 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #55 | quality penalty 340 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #56 | quality penalty 275 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #57 | quality penalty 260 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #58 | quality penalty 255 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #59 | quality penalty 240 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #60 | quality penalty 205 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #61 | quality penalty 190 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #62 | quality penalty 175 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #63 | quality penalty 160 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #64 | quality penalty 130 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   🎉 Solution #65 | quality penalty 115 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
+   Stage 2: FEASIBLE after 120.1s, 65 solution(s)
+
+========================================================================
+🏗️ ROOM PLAN
+========================================================================
+Lab kinds: C: one kind per equipment set of the labs in the Rooms sheet
+Classes kept to Mon, Tue, Wed, Thu, Fri (weekend cohorts keep their own times); room lists, capacities and room closures ignored.
+One room offers 49 teaching hours a week on the working days. 'Use' = hours booked on the working days / hours the planned rooms offer then; 'Full' = hours a week when every room of the kind is busy.
+
+Kind                               Sessions   Hours  Rooms  Have now    Use   Full
+Theory room                             138     239      5         9    87%  29.5h (= minimum)
+Lab [general+it]                         34      92      2         3    86%  37.5h
+Lab [general]                             0       0      0         2            0h
+Lab [digital+embedded]                   16      46      1         1    86%    46h
+Lab [circuits]                           14      40      1         1    73%    40h
+Lab [digital]                             0       0      0         1            0h
+Lab [embedded+robotics]                  13      36      1         1    69%    36h
+Lab [mechanics]                           3       9      1         1    18%     9h
+Total                                                   11
+
+Per equipment item (planned labs that have it / minimum from hours alone):
+   Labs with 'circuits'             1 planned, at least 1, 1 now  (= minimum)
+   Labs with 'digital'              1 planned, at least 1, 2 now  (= minimum)
+   Labs with 'embedded'             2 planned, at least 1, 2 now
+   Labs with 'general'              2 planned, at least 1, 5 now
+   Labs with 'it'                   2 planned, at least 2, 3 now  (= minimum)
+   All labs                         6 planned, at least 5, 10 now
+   Labs with 'mechanics'            1 planned, at least 1, 1 now  (= minimum)
+   Labs with 'robotics'             1 planned, at least 1, 1 now  (= minimum)
+
+✅ Proven minimum: no plan with fewer (weighted) rooms satisfies all the rules.
+
+Timetable quality with these rooms: penalty 115
+   ├── Isolated days (1 class): 2 × 50
+   ├── Back-to-back classes: 1 × 15
+========================================================================
+✅ Room plan saved in room_planning/: room_plan.xlsx, semester_timetable.xlsx, Master_Timeline_Schedule.xlsx, interactive_timetable.html

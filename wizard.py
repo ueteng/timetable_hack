@@ -59,7 +59,8 @@ DEFAULT_CONFIG = {
         "penalty_room_under_utilization": 500,
         "GAP_THRESHOLD_SLOTS": 4,
         "solver_max_time": 300.0,
-        "solver_max_minutes": 0.0
+        "solver_max_minutes": 3.0,
+        "solver_workers": 4
 }
 
 if "config" not in st.session_state:
@@ -245,6 +246,7 @@ if st.session_state.step == 1:
             pen_rc = st.number_input("Room Capacity Utilization Penalty", min_value=0, value=st.session_state.config.get("penalty_room_capacity", 10), step=5, key="cfg_pen_rc")
         with cp_c3:
             solver_max_min = st.number_input("Real-time limit (minutes, 0 = none)", min_value=0.0, max_value=1440.0, value=float(st.session_state.config.get("solver_max_minutes", 0.0)), step=5.0, key="cfg_solver_min", help="The run stops after this many minutes and saves the best timetable found. 0 = run until the effort limit or until you press Stop & Save.")
+            solver_workers = st.number_input("Solver workers (CPU cores to use, 0 = all)", min_value=0, max_value=64, value=int(st.session_state.config.get("solver_workers", 4)), step=1, key="cfg_solver_workers", help="Fewer workers are gentler on shared hosting; more find better timetables faster on a strong machine.")
             solver_time = st.number_input("Solver effort limit (CP-SAT units, not seconds)", min_value=10.0, max_value=3600.0, value=float(st.session_state.config["solver_max_time"]), step=30.0, key="cfg_solver_time")
             pen_cc = st.number_input("Consecutive Classes Fatigue Penalty", min_value=0, value=st.session_state.config.get("penalty_consecutive_classes", 15), step=5, key="cfg_pen_cc")
             pen_tp = st.number_input("Teacher Preference Penalty", min_value=0, value=st.session_state.config.get("penalty_teacher_preference", 50), step=10, key="cfg_pen_tp")
@@ -291,6 +293,7 @@ if st.session_state.step == 1:
             "GAP_THRESHOLD_SLOTS": int(gap_slots),
             "solver_max_time": float(solver_time),
             "solver_max_minutes": float(solver_max_min),
+            "solver_workers": int(solver_workers),
             "planning_spare_check": bool(planning_spare),
             "rerun_baseline": rerun_baseline,
             "rerun_keep": bool(rerun_keep)

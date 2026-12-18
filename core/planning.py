@@ -200,6 +200,8 @@ def _run(tm, stage, objective, share, hints=None):
         m.AddHint(var, val)
     solver = cp_model.CpSolver()
     solver.parameters.max_deterministic_time = max(1.0, s.solver_max_time * share)
+    if s.solver_workers > 0:
+        solver.parameters.num_workers = s.solver_workers
     if s.solver_max_minutes > 0:
         solver.parameters.max_time_in_seconds = s.solver_max_minutes * 60 * share
     solver.parameters.log_search_progress = False
