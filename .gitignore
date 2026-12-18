@@ -41,3 +41,6 @@ workspaces/
 !/examples/demo/**
 !/examples/demo/runs/
 !/examples/demo/room_planning/
+
+# Submission files with team contact details: never public
+submission/

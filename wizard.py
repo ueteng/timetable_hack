@@ -11,6 +11,7 @@ import threading
 import time
 import signal
 import re
+from core.timeparse import DAYS
 import queue
 import streamlit.components.v1 as components
 
@@ -989,7 +990,7 @@ elif page == PAGE_TOOLS:
 # --- TIMETABLES ---
 elif page == PAGE_TT:
     st.subheader("📅 Timetables")
-    from core.weekgrid import week_html, page_html
+    from core.weekgrid import week_html, day_html, page_html
     sources = [("semester_timetable.xlsx", "Current timetable (real rooms)")]
     if os.path.exists(os.path.join("room_planning", "semester_timetable.xlsx")):
         sources.append((os.path.join("room_planning", "semester_timetable.xlsx"), "Room plan timetable (planned rooms)"))
@@ -999,23 +1000,42 @@ elif page == PAGE_TT:
     if tt is None:
         st.info("No timetable yet. Go to **Run** to build one.")
     else:
-        kind = c1.radio("Week of", ["Section", "Teacher", "Room"], key="tt_kind", horizontal=False)
-        if kind == "Section":
+        kind = c1.radio("Show", ["Rooms on a day", "Section week", "Teacher week", "Room week"], key="tt_kind",
+                        horizontal=False)
+        days = tt.settings.working_days if tt.settings else None
+        if kind == "Rooms on a day":
+            used = {s.day for s in tt.sessions}
+            day_opts = [d for d in DAYS if d in (days or DAYS[:5]) or d in used]
+            day = c2.selectbox("Day", day_opts, key="tt_day")
+            if tt.problem is not None:
+                rinfo = tt.problem.rooms
+                items = rinfo.values() if isinstance(rinfo, dict) else rinfo
+                rooms = sorted(((r.name, r.type + (f" · {r.lab_type}" if r.lab_type else "")) for r in items),
+                               key=lambda r: (r[1].startswith("Lab"), r[0]))
+            else:
+                rooms = [(r, "") for r in tt.rooms()]
+            todays = [s for s in tt.sessions if s.day == day]
+            used_rooms = len({s.room for s in todays})
+            st.caption(f"{len(todays)} classes on {day} · {used_rooms} of {len(rooms)} rooms used · hover a class for details")
+            grid = day_html(tt.sessions, day, rooms)
+            st.markdown(grid, unsafe_allow_html=True)
+            title, sessions = f"All rooms, {day}", todays
+        elif kind == "Section week":
             groups = tt.groups()
             pick = c2.selectbox("Section", groups, format_func=lambda g: f"{g[0]} semester {g[1]} section {g[2]}", key="tt_g")
             sessions, show, title = tt.week_of(group=pick), "teacher", f"{pick[0]} semester {pick[1]} section {pick[2]}"
-        elif kind == "Teacher":
+        elif kind == "Teacher week":
             pick = c2.selectbox("Teacher", tt.teachers(), key="tt_t")
             sessions, show, title = tt.week_of(teacher=pick), "section", pick
         else:
             rooms = sorted({s.room for s in tt.sessions if s.room})
             pick = c2.selectbox("Room", rooms, key="tt_r")
             sessions, show, title = tt.week_of(room=pick), "section", pick
-        hours = sum(s.end - s.start for s in sessions) / 60
-        st.caption(f"{len(sessions)} classes · {hours:g} hours a week · hover a class for details")
-        days = tt.settings.working_days if tt.settings else None
-        grid = week_html(sessions, show=show, days=days)
-        st.markdown(grid, unsafe_allow_html=True)
+        if kind != "Rooms on a day":
+            hours = sum(s.end - s.start for s in sessions) / 60
+            st.caption(f"{len(sessions)} classes · {hours:g} hours a week · hover a class for details")
+            grid = week_html(sessions, show=show, days=days)
+            st.markdown(grid, unsafe_allow_html=True)
         d1, d2, d3 = st.columns(3)
         d1.download_button("📥 This week (HTML, prints well)", page_html(title, f"{len(sessions)} classes", grid),
                            file_name=f"week_{re.sub(r'[^A-Za-z0-9]+', '_', title)}.html", mime="text/html", use_container_width=True)

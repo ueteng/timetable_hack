@@ -1,7 +1,11 @@
-"""A week as an HTML grid: days across, half-hours down, one coloured block per class.
+"""Timetables as HTML grids with time running left to right.
 
-Used by the app's Timetables page; self-contained (inline CSS only), so the same HTML
-also works in a downloaded file.
+- week_html: one row per day (a section's, teacher's or room's week);
+- day_html: one row per room for one day (the classic "rooms down the side" view).
+
+Each class is a coloured block placed by its start and length; classes that overlap in one
+row (a clash) are stacked in separate lanes and outlined in red. Inline CSS only, so the
+same HTML works inside the app and in a downloaded file.
 """
 import hashlib
 import html
@@ -12,18 +16,27 @@ PALETTE = ["#dbeafe", "#dcfce7", "#fef3c7", "#fce7f3", "#e0e7ff", "#ccfbf1", "#f
            "#ede9fe", "#fee2e2", "#ecfccb", "#cffafe", "#f5f5f4"]
 BORDER = ["#3b82f6", "#22c55e", "#f59e0b", "#ec4899", "#6366f1", "#14b8a6", "#f97316",
           "#8b5cf6", "#ef4444", "#84cc16", "#06b6d4", "#78716c"]
+LANE = 58          # px height of one lane of blocks
+LABEL = 112        # px width of the row labels
 
-CSS = """
+CSS = f"""
 <style>
-.wg{border-collapse:collapse;width:100%;table-layout:fixed;font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:12px}
-.wg th{background:#1e293b;color:#fff;padding:6px;font-weight:600;border:1px solid #334155}
-.wg td{border:1px solid #e2e8f0;padding:0;height:20px;vertical-align:top;background:#fff}
-.wg td.t{width:56px;color:#64748b;text-align:right;padding:2px 6px;background:#f8fafc;font-variant-numeric:tabular-nums}
-.wg td.hr{border-top:1px solid #cbd5e1}
-.wg .c{margin:1px;padding:3px 5px;border-radius:5px;border-left:4px solid;height:calc(100% - 2px);box-sizing:border-box;overflow:hidden;color:#0f172a;line-height:1.25}
-.wg .c b{display:block;font-size:12px}
-.wg .c span{display:block;color:#334155;font-size:11px}
-.wg .x{outline:2px solid #dc2626}
+.hg{{font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:12px;overflow-x:auto;border:1px solid #334155;border-radius:8px;background:#fff;margin-bottom:14px}}
+.hg .in{{min-width:900px}}
+.hg .r{{display:flex;border-top:1px solid #e2e8f0}}
+.hg .r:first-child{{border-top:none}}
+.hg .lab{{flex:0 0 {LABEL}px;padding:6px 8px;background:#f8fafc;color:#0f172a;font-weight:600;border-right:1px solid #e2e8f0;box-sizing:border-box}}
+.hg .lab small{{display:block;font-weight:400;color:#64748b;font-size:11px}}
+.hg .tr{{position:relative;flex:1}}
+.hg .hd .lab,.hg .hd .tr{{background:#1e293b;color:#fff}}
+.hg .hd .tr span{{position:absolute;top:0;padding:6px 0 6px 4px;font-weight:600;font-variant-numeric:tabular-nums}}
+.hg .gl{{position:absolute;top:0;bottom:0;border-left:1px solid #e2e8f0}}
+.hg .gl.h{{border-left-color:#cbd5e1}}
+.hg .c{{position:absolute;padding:3px 6px;border-radius:5px;border-left:4px solid;box-sizing:border-box;overflow:hidden;color:#0f172a;line-height:1.25;white-space:nowrap}}
+.hg .c b{{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}}
+.hg .c span{{display:block;color:#334155;font-size:11px;overflow:hidden;text-overflow:ellipsis}}
+.hg .x{{outline:2px solid #dc2626}}
+.hg .empty{{color:#94a3b8;font-style:italic;padding:8px}}
 </style>
 """
 
@@ -37,58 +50,87 @@ def _hhmm(m):
     return f"{m // 60:02d}:{m % 60:02d}"
 
 
-def week_html(sessions, show="section", start=8 * 60, end=18 * 60, days=None, colour_by="course"):
-    """sessions: toolbox Session objects. show picks the second line of each block:
-    'section' (for teacher/room weeks) or 'teacher' (for section weeks)."""
-    used_days = {s.day for s in sessions}
-    base = days or DAYS[:5]
-    days = [d for d in DAYS if d in base or d in used_days]
-    if sessions:
-        start = min(start, min(s.start for s in sessions) // 30 * 30)
-        end = max(end, max(s.end for s in sessions))
-    rows = list(range(start, end, 30))
+def _lanes(sessions):
+    """Greedy lanes: overlapping classes go to different lanes. Returns [(session, lane)], lanes, clashing ids."""
+    placed, ends, clash = [], [], set()
+    for s in sorted(sessions, key=lambda s: (s.start, -s.end)):
+        for i, e in enumerate(ends):
+            if e <= s.start:
+                ends[i] = s.end
+                placed.append((s, i))
+                break
+        else:
+            ends.append(s.end)
+            placed.append((s, len(ends) - 1))
+    for i, (a, _) in enumerate(placed):
+        for b, _ in placed[i + 1:]:
+            if a.start < b.end and b.start < a.end:
+                clash.update({id(a), id(b)})
+    return placed, max(1, len(ends)), clash
 
-    # place blocks; sessions that overlap in one column are shown side by side as a clash
-    by_day = {d: sorted([s for s in sessions if s.day == d], key=lambda s: s.start) for d in days}
-    head = "".join(f"<th>{d}</th>" for d in days)
-    out = [CSS, f'<table class="wg"><tr><th style="width:56px"></th>{head}</tr>']
-    covered = {d: 0 for d in days}           # minute until which the day's cell is already spanned
-    for r in rows:
-        cls = ' class="t hr"' if r % 60 == 0 else ' class="t"'
-        cells = [f"<td{cls}>{_hhmm(r) if r % 60 == 0 else ''}</td>"]
-        for d in days:
-            if covered[d] > r:
-                continue
-            starting = [s for s in by_day[d] if s.start == r or (s.start < r < s.end and covered[d] <= r)]
-            if not starting:
-                cells.append(f'<td{" class=hr" if r % 60 == 0 else ""}></td>')
-                continue
-            group_end = max(s.end for s in starting)
-            # include anything else overlapping this block so clashes share one cell
-            for s in by_day[d]:
-                if s not in starting and s.start < group_end and s.end > r:
-                    starting.append(s)
-                    group_end = max(group_end, s.end)
-            span = max(1, -(-(group_end - r) // 30))
-            covered[d] = r + span * 30
-            clash = len(starting) > 1 and any(a.start < b.end and b.start < a.end
-                                              for i, a in enumerate(starting) for b in starting[i + 1:])
-            blocks = []
-            for s in starting:
-                bg, bd = _colour(s.alias if colour_by == "course" else s.section)
-                second = "; ".join(s.teachers) if show == "teacher" else f"{s.program} S{s.semester} {s.section}"
-                kind = "Lab" if s.type.lower().startswith("lab") else "Theory"
-                tip = html.escape(f"{s.alias} ({kind}) {s.day} {_hhmm(s.start)}-{_hhmm(s.end)} | {second} | {s.room}")
-                blocks.append(
-                    f'<div class="c{" x" if clash else ""}" title="{tip}" style="background:{bg};border-left-color:{bd};'
-                    f'flex:1">'
-                    f"<b>{html.escape(s.alias)}{' · Lab' if kind == 'Lab' else ''}</b>"
-                    f"<span>{html.escape(second)}</span><span>{html.escape(s.room)} · {_hhmm(s.start)}-{_hhmm(s.end)}</span></div>")
-            inner = "".join(blocks) if len(blocks) == 1 else f'<div style="display:flex;gap:2px;height:100%">{"".join(blocks)}</div>'
-            cells.append(f'<td rowspan="{span}" style="height:{span * 20}px">{inner}</td>')
-        out.append("<tr>" + "".join(cells) + "</tr>")
-    out.append("</table>")
+
+def _grid(rows, start, end, line2, colour_by="course"):
+    """rows: [(label, sublabel, sessions)]; line2(session) -> second line of a block."""
+    span = end - start
+    pct = lambda m: (m - start) * 100 / span
+    hours = range(start - start % 60 + (60 if start % 60 else 0), end, 60)
+    ticks = "".join(f'<span style="left:{pct(h):.3f}%">{_hhmm(h)}</span>' for h in hours)
+    lines = "".join(f'<div class="gl{" h" if m % 60 == 0 else ""}" style="left:{pct(m):.3f}%"></div>'
+                    for m in range(start, end, 30) if m > start)
+    out = [CSS, '<div class="hg"><div class="in">',
+           f'<div class="r hd"><div class="lab"></div><div class="tr" style="height:30px">{ticks}</div></div>']
+    for label, sub, sessions in rows:
+        placed, n, clash = _lanes(sessions)
+        blocks = []
+        for s, lane in placed:
+            bg, bd = _colour(s.alias if colour_by == "course" else s.section)
+            kind = "Lab" if s.type.lower().startswith("lab") else "Theory"
+            second = line2(s)
+            tip = html.escape(f"{s.alias} ({kind}) {s.day} {_hhmm(s.start)}-{_hhmm(s.end)} | {second}")
+            blocks.append(
+                f'<div class="c{" x" if id(s) in clash else ""}" title="{tip}" style="left:calc({pct(s.start):.3f}% + 1px);'
+                f'width:calc({(s.end - s.start) * 100 / span:.3f}% - 2px);top:{lane * LANE + 2}px;height:{LANE - 4}px;'
+                f'background:{bg};border-left-color:{bd}">'
+                f"<b>{html.escape(s.alias)}{' · Lab' if kind == 'Lab' else ''}</b>"
+                f"<span>{html.escape(second)}</span><span>{_hhmm(s.start)}-{_hhmm(s.end)}</span></div>")
+        subl = f"<small>{html.escape(sub)}</small>" if sub else ""
+        out.append(f'<div class="r"><div class="lab">{html.escape(label)}{subl}</div>'
+                   f'<div class="tr" style="height:{n * LANE}px">{lines}{"".join(blocks)}</div></div>')
+    out.append("</div></div>")
     return "".join(out)
+
+
+def _bounds(sessions, start, end):
+    if sessions:
+        start = min(start, min(s.start for s in sessions) // 60 * 60)
+        end = max(end, -(-max(s.end for s in sessions) // 60) * 60)
+    return start, end
+
+
+def week_html(sessions, show="section", start=8 * 60, end=18 * 60, days=None, colour_by="course"):
+    """A week: one row per day, time across. show picks the block's second line:
+    'teacher' (for a section's week) or 'section' (for a teacher's or room's week; adds the room)."""
+    used = {s.day for s in sessions}
+    base = days or DAYS[:5]
+    days = [d for d in DAYS if d in base or d in used]
+    start, end = _bounds(sessions, start, end)
+    if show == "teacher":
+        line2 = lambda s: f"{'; '.join(s.teachers)} · {s.room}"
+    else:
+        line2 = lambda s: f"{s.program} S{s.semester} {s.section} · {s.room}"
+    rows = [(d, "", [s for s in sessions if s.day == d]) for d in days]
+    return _grid(rows, start, end, line2, colour_by)
+
+
+def day_html(sessions, day, rooms, start=8 * 60, end=18 * 60):
+    """One day: one row per room, time across. rooms: [(name, kind)] in display order."""
+    todays = [s for s in sessions if s.day == day]
+    start, end = _bounds(todays, start, end)
+    line2 = lambda s: f"{s.program} S{s.semester} {s.section} · {'; '.join(s.teachers)}"
+    rows = [(name, kind, [s for s in todays if s.room == name]) for name, kind in rooms]
+    extra = sorted({s.room for s in todays} - {r for r, _ in rooms})
+    rows += [(name, "", [s for s in todays if s.room == name]) for name in extra]
+    return _grid(rows, start, end, line2)
 
 
 def page_html(title, subtitle, grid):
