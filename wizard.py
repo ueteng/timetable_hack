@@ -1113,7 +1113,8 @@ elif page == PAGE_AI:
                 except requests.RequestException as e:
                     answer, calls = f"Sorry, I could not reach the AI service ({type(e).__name__}). Try again.", []
                     status.update(label="Error", state="error")
-                hist.append({"role": "assistant", "content": answer or "(no answer)", "calls": calls})
+                answer = re.sub(r"<br\s*/?>", "; ", answer or "") or "(no answer)"   # Markdown tables can't hold <br>
+                hist.append({"role": "assistant", "content": answer, "calls": calls})
                 proposals.extend(tools.proposals)
             st.rerun()
 
