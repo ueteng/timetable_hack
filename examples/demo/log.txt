@@ -87,130 +87,961 @@ Hours 08:00-18:00 (20 slots/day), working days: Monday, Tuesday, Wednesday, Thur
 ✅ Pre-check passed (0 warning(s)).
 ========================================================================
 
-🏗️ Room Planning: 1 theory room kind and 7 lab kind(s) (C: one kind per equipment set of the labs in the Rooms sheet)
-   • Lab [general+it]: general, it
-   • Lab [general]: general
-   • Lab [digital+embedded]: digital, embedded
-   • Lab [circuits]: circuits
-   • Lab [digital]: digital
-   • Lab [embedded+robotics]: embedded, robotics
-   • Lab [mechanics]: mechanics
-🧩 Building planning model...
-🚀 Solver effort 3000 units, real-time cap 4 min, shared between the stages.
+🧩 Building model...
+ℹ️ At least 24 class(es) must be on non-working days (weekend cohorts have too little weekday time); that part of the penalty can never go down.
+🚀 Starting CP-SAT solver (effort limit 3000 units, real-time cap 6 min)...
+🔎 Finding a first timetable with a smaller model (the large-gap count is left out)...
+   ✅ First timetable found after 11s; the full model starts from it.
 
-🏗️ Stage 1: fewest rooms of each kind (all rules about people are hard)...
-   🏗️ Solution #1 | rooms: 25 (Theory room: 10, Lab [general+it]: 4, Lab [general]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 2, Lab [embedded+robotics]: 3, Lab [mechanics]: 1)
-   🏗️ Solution #2 | rooms: 23 (Theory room: 10, Lab [general+it]: 4, Lab [general]: 1, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 2, Lab [embedded+robotics]: 2, Lab [mechanics]: 1)
-   🏗️ Solution #3 | rooms: 21 (Theory room: 10, Lab [general+it]: 3, Lab [general]: 1, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 2, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
-   🏗️ Solution #4 | rooms: 17 (Theory room: 7, Lab [general+it]: 2, Lab [general]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
-   🏗️ Solution #5 | rooms: 16 (Theory room: 6, Lab [general+it]: 2, Lab [general]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [digital]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
-   🏗️ Solution #6 | rooms: 15 (Theory room: 7, Lab [general+it]: 3, Lab [digital+embedded]: 2, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
-   🏗️ Solution #7 | rooms: 12 (Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 2, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
-   🏗️ Solution #8 | rooms: 12 (Theory room: 6, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
-   🏗️ Solution #9 | rooms: 11 (Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1)
-   Stage 1: OPTIMAL after 8.8s, 9 solution(s)
+   🎉 Solution #1 at 21s | Total penalty: 10985 | proven floor: 2400 | still improvable: at most 8585 (78%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 60 × 100 = 6000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 44 × 50 = 2200
+      ├── Large gaps (> 4 slots): 18 × 20 = 360
+      ├── Back-to-back classes: 31 × 15 = 465
+      ├── Teacher daily limit exceeded: 13 × 100 = 1300
+      ├── Oversized rooms: 11 × 10 = 110
+      ├── Teacher preferences not met: 11 × 50 = 550
+      └── Room under-use (slots): 0 × 500 = 0
 
-🎨 Stage 2: best timetable with exactly these rooms...
-   🎉 Solution #1 | quality penalty 4195 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #2 | quality penalty 4145 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #3 | quality penalty 4110 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #4 | quality penalty 4105 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #5 | quality penalty 4010 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #6 | quality penalty 3945 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #7 | quality penalty 3125 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #8 | quality penalty 2755 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #9 | quality penalty 2130 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #10 | quality penalty 2080 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #11 | quality penalty 2065 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #12 | quality penalty 2060 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #13 | quality penalty 2045 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #14 | quality penalty 2030 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #15 | quality penalty 1905 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #16 | quality penalty 1890 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #17 | quality penalty 1850 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #18 | quality penalty 1835 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #19 | quality penalty 1820 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #20 | quality penalty 1095 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #21 | quality penalty 1080 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #22 | quality penalty 1065 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #23 | quality penalty 1045 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #24 | quality penalty 1025 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #25 | quality penalty 1005 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #26 | quality penalty 990 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #27 | quality penalty 975 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #28 | quality penalty 960 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #29 | quality penalty 945 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #30 | quality penalty 925 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #31 | quality penalty 910 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #32 | quality penalty 895 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #33 | quality penalty 875 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #34 | quality penalty 855 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #35 | quality penalty 755 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #36 | quality penalty 720 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #37 | quality penalty 700 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #38 | quality penalty 670 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #39 | quality penalty 665 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #40 | quality penalty 655 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #41 | quality penalty 640 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #42 | quality penalty 620 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #43 | quality penalty 605 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #44 | quality penalty 595 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #45 | quality penalty 575 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #46 | quality penalty 555 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #47 | quality penalty 535 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #48 | quality penalty 465 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #49 | quality penalty 450 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #50 | quality penalty 420 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #51 | quality penalty 405 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #52 | quality penalty 390 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #53 | quality penalty 370 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #54 | quality penalty 355 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #55 | quality penalty 340 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #56 | quality penalty 275 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #57 | quality penalty 260 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #58 | quality penalty 255 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #59 | quality penalty 240 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #60 | quality penalty 205 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #61 | quality penalty 190 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #62 | quality penalty 175 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #63 | quality penalty 160 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #64 | quality penalty 130 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   🎉 Solution #65 | quality penalty 115 | rooms: Theory room: 5, Lab [general+it]: 2, Lab [digital+embedded]: 1, Lab [circuits]: 1, Lab [embedded+robotics]: 1, Lab [mechanics]: 1
-   Stage 2: FEASIBLE after 120.1s, 65 solution(s)
+   🎉 Solution #2 at 21s | Total penalty: 10835 | proven floor: 2400 | still improvable: at most 8435 (78%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 60 × 100 = 6000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 44 × 50 = 2200
+      ├── Large gaps (> 4 slots): 18 × 20 = 360
+      ├── Back-to-back classes: 31 × 15 = 465
+      ├── Teacher daily limit exceeded: 13 × 100 = 1300
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 10 × 50 = 500
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #3 at 21s | Total penalty: 10720 | proven floor: 2400 | still improvable: at most 8320 (78%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 60 × 100 = 6000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 44 × 50 = 2200
+      ├── Large gaps (> 4 slots): 16 × 20 = 320
+      ├── Back-to-back classes: 30 × 15 = 450
+      ├── Teacher daily limit exceeded: 13 × 100 = 1300
+      ├── Oversized rooms: 5 × 10 = 50
+      ├── Teacher preferences not met: 8 × 50 = 400
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #4 at 22s | Total penalty: 10595 | proven floor: 2400 | still improvable: at most 8195 (77%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 60 × 100 = 6000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 44 × 50 = 2200
+      ├── Large gaps (> 4 slots): 15 × 20 = 300
+      ├── Back-to-back classes: 27 × 15 = 405
+      ├── Teacher daily limit exceeded: 13 × 100 = 1300
+      ├── Oversized rooms: 4 × 10 = 40
+      ├── Teacher preferences not met: 7 × 50 = 350
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #5 at 22s | Total penalty: 10575 | proven floor: 2400 | still improvable: at most 8175 (77%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 60 × 100 = 6000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 43 × 50 = 2150
+      ├── Large gaps (> 4 slots): 16 × 20 = 320
+      ├── Back-to-back classes: 27 × 15 = 405
+      ├── Teacher daily limit exceeded: 13 × 100 = 1300
+      ├── Oversized rooms: 5 × 10 = 50
+      ├── Teacher preferences not met: 7 × 50 = 350
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #6 at 22s | Total penalty: 10515 | proven floor: 2400 | still improvable: at most 8115 (77%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 60 × 100 = 6000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 43 × 50 = 2150
+      ├── Large gaps (> 4 slots): 15 × 20 = 300
+      ├── Back-to-back classes: 25 × 15 = 375
+      ├── Teacher daily limit exceeded: 13 × 100 = 1300
+      ├── Oversized rooms: 4 × 10 = 40
+      ├── Teacher preferences not met: 7 × 50 = 350
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #7 at 25s | Total penalty: 9700 | proven floor: 2400 | still improvable: at most 7300 (75%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 50 × 100 = 5000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 34 × 50 = 1700
+      ├── Large gaps (> 4 slots): 43 × 20 = 860
+      ├── Back-to-back classes: 28 × 15 = 420
+      ├── Teacher daily limit exceeded: 11 × 100 = 1100
+      ├── Oversized rooms: 12 × 10 = 120
+      ├── Teacher preferences not met: 10 × 50 = 500
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #8 at 25s | Total penalty: 9055 | proven floor: 2400 | still improvable: at most 6655 (73%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 58 × 100 = 5800 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 32 × 50 = 1600
+      ├── Large gaps (> 4 slots): 8 × 20 = 160
+      ├── Back-to-back classes: 17 × 15 = 255
+      ├── Teacher daily limit exceeded: 9 × 100 = 900
+      ├── Oversized rooms: 4 × 10 = 40
+      ├── Teacher preferences not met: 6 × 50 = 300
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #9 at 25s | Total penalty: 8960 | proven floor: 2400 | still improvable: at most 6560 (73%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 58 × 100 = 5800 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 32 × 50 = 1600
+      ├── Large gaps (> 4 slots): 9 × 20 = 180
+      ├── Back-to-back classes: 16 × 15 = 240
+      ├── Teacher daily limit exceeded: 8 × 100 = 800
+      ├── Oversized rooms: 4 × 10 = 40
+      ├── Teacher preferences not met: 6 × 50 = 300
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #10 at 28s | Total penalty: 8245 | proven floor: 2400 | still improvable: at most 5845 (71%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 56 × 100 = 5600 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 27 × 50 = 1350
+      ├── Large gaps (> 4 slots): 7 × 20 = 140
+      ├── Back-to-back classes: 13 × 15 = 195
+      ├── Teacher daily limit exceeded: 8 × 100 = 800
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 3 × 50 = 150
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #11 at 31s | Total penalty: 6995 | proven floor: 2400 | still improvable: at most 4595 (66%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 48 × 100 = 4800 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 28 × 50 = 1400
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 11 × 15 = 165
+      ├── Teacher daily limit exceeded: 4 × 100 = 400
+      ├── Oversized rooms: 3 × 10 = 30
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #12 at 32s | Total penalty: 6755 | proven floor: 2400 | still improvable: at most 4355 (64%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 47 × 100 = 4700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 26 × 50 = 1300
+      ├── Large gaps (> 4 slots): 4 × 20 = 80
+      ├── Back-to-back classes: 11 × 15 = 165
+      ├── Teacher daily limit exceeded: 4 × 100 = 400
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #13 at 37s | Total penalty: 6740 | proven floor: 2400 | still improvable: at most 4340 (64%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 47 × 100 = 4700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 26 × 50 = 1300
+      ├── Large gaps (> 4 slots): 4 × 20 = 80
+      ├── Back-to-back classes: 10 × 15 = 150
+      ├── Teacher daily limit exceeded: 4 × 100 = 400
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #14 at 39s | Total penalty: 6540 | proven floor: 2400 | still improvable: at most 4140 (63%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 46 × 100 = 4600 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 24 × 50 = 1200
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 12 × 15 = 180
+      ├── Teacher daily limit exceeded: 4 × 100 = 400
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #15 at 39s | Total penalty: 6525 | proven floor: 2400 | still improvable: at most 4125 (63%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 46 × 100 = 4600 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 24 × 50 = 1200
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 11 × 15 = 165
+      ├── Teacher daily limit exceeded: 4 × 100 = 400
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #16 at 44s | Total penalty: 6375 | proven floor: 2400 | still improvable: at most 3975 (62%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 46 × 100 = 4600 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 25 × 50 = 1250
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #17 at 44s | Total penalty: 6355 | proven floor: 2400 | still improvable: at most 3955 (62%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 46 × 100 = 4600 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 25 × 50 = 1250
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #18 at 44s | Total penalty: 6335 | proven floor: 2400 | still improvable: at most 3935 (62%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 46 × 100 = 4600 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 25 × 50 = 1250
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #19 at 45s | Total penalty: 6085 | proven floor: 2400 | still improvable: at most 3685 (61%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 23 × 50 = 1150
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #20 at 45s | Total penalty: 6070 | proven floor: 2400 | still improvable: at most 3670 (60%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 23 × 50 = 1150
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #21 at 45s | Total penalty: 6050 | proven floor: 2400 | still improvable: at most 3650 (60%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 22 × 50 = 1100
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 10 × 15 = 150
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #22 at 46s | Total penalty: 6035 | proven floor: 2400 | still improvable: at most 3635 (60%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 22 × 50 = 1100
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #23 at 47s | Total penalty: 5970 | proven floor: 2400 | still improvable: at most 3570 (60%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 21 × 50 = 1050
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #24 at 49s | Total penalty: 5950 | proven floor: 2400 | still improvable: at most 3550 (60%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 21 × 50 = 1050
+      ├── Large gaps (> 4 slots): 4 × 20 = 80
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 3 × 100 = 300
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #25 at 49s | Total penalty: 5830 | proven floor: 2400 | still improvable: at most 3430 (59%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 21 × 50 = 1050
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #26 at 49s | Total penalty: 5810 | proven floor: 2400 | still improvable: at most 3410 (59%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 21 × 50 = 1050
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #27 at 49s | Total penalty: 5795 | proven floor: 2400 | still improvable: at most 3395 (59%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 20 × 50 = 1000
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #28 at 49s | Total penalty: 5775 | proven floor: 2400 | still improvable: at most 3375 (58%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 20 × 50 = 1000
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #29 at 50s | Total penalty: 5760 | proven floor: 2400 | still improvable: at most 3360 (58%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 20 × 50 = 1000
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #30 at 51s | Total penalty: 5730 | proven floor: 2400 | still improvable: at most 3330 (58%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 43 × 100 = 4300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 19 × 50 = 950
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #31 at 51s | Total penalty: 5575 | proven floor: 2400 | still improvable: at most 3175 (57%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 41 × 100 = 4100 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 20 × 50 = 1000
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #32 at 51s | Total penalty: 5530 | proven floor: 2400 | still improvable: at most 3130 (57%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 41 × 100 = 4100 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 19 × 50 = 950
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #33 at 52s | Total penalty: 5420 | proven floor: 2400 | still improvable: at most 3020 (56%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #34 at 52s | Total penalty: 5405 | proven floor: 2400 | still improvable: at most 3005 (56%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 5 × 20 = 100
+      ├── Back-to-back classes: 7 × 15 = 105
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #35 at 52s | Total penalty: 5385 | proven floor: 2400 | still improvable: at most 2985 (55%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 4 × 20 = 80
+      ├── Back-to-back classes: 7 × 15 = 105
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #36 at 52s | Total penalty: 5365 | proven floor: 2400 | still improvable: at most 2965 (55%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 7 × 15 = 105
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #37 at 54s | Total penalty: 5345 | proven floor: 2400 | still improvable: at most 2945 (55%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 7 × 15 = 105
+      ├── Teacher daily limit exceeded: 2 × 100 = 200
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #38 at 54s | Total penalty: 5240 | proven floor: 2400 | still improvable: at most 2840 (54%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #39 at 54s | Total penalty: 5220 | proven floor: 2400 | still improvable: at most 2820 (54%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #40 at 55s | Total penalty: 5200 | proven floor: 2400 | still improvable: at most 2800 (54%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #41 at 55s | Total penalty: 5185 | proven floor: 2400 | still improvable: at most 2785 (54%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 40 × 100 = 4000 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 18 × 50 = 900
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 5 × 15 = 75
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #42 at 55s | Total penalty: 4425 | proven floor: 2400 | still improvable: at most 2025 (46%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 34 × 100 = 3400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 15 × 50 = 750
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 5 × 15 = 75
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #43 at 56s | Total penalty: 4405 | proven floor: 2400 | still improvable: at most 2005 (46%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 34 × 100 = 3400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 15 × 50 = 750
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 1 × 15 = 15
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #44 at 56s | Total penalty: 4385 | proven floor: 2400 | still improvable: at most 1985 (45%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 34 × 100 = 3400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 15 × 50 = 750
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 1 × 15 = 15
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #45 at 57s | Total penalty: 4295 | proven floor: 2400 | still improvable: at most 1895 (44%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 33 × 100 = 3300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 15 × 50 = 750
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 1 × 15 = 15
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #46 at 57s | Total penalty: 4275 | proven floor: 2400 | still improvable: at most 1875 (44%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 33 × 100 = 3300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 15 × 50 = 750
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 1 × 15 = 15
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #47 at 57s | Total penalty: 4260 | proven floor: 2400 | still improvable: at most 1860 (44%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 33 × 100 = 3300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 14 × 50 = 700
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 2 × 15 = 30
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #48 at 59s | Total penalty: 4125 | proven floor: 2400 | still improvable: at most 1725 (42%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 32 × 100 = 3200 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 13 × 50 = 650
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 5 × 15 = 75
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #49 at 60s | Total penalty: 4055 | proven floor: 2400 | still improvable: at most 1655 (41%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 33 × 100 = 3300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 8 × 50 = 400
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 7 × 15 = 105
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #50 at 63s | Total penalty: 4050 | proven floor: 2400 | still improvable: at most 1650 (41%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 33 × 100 = 3300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 8 × 50 = 400
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #51 at 64s | Total penalty: 4035 | proven floor: 2400 | still improvable: at most 1635 (41%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 33 × 100 = 3300 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 8 × 50 = 400
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 5 × 15 = 75
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #52 at 65s | Total penalty: 3795 | proven floor: 2400 | still improvable: at most 1395 (37%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 28 × 100 = 2800 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 12 × 50 = 600
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #53 at 65s | Total penalty: 3790 | proven floor: 2400 | still improvable: at most 1390 (37%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 28 × 100 = 2800 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 12 × 50 = 600
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 10 × 15 = 150
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #54 at 65s | Total penalty: 3775 | proven floor: 2400 | still improvable: at most 1375 (36%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 28 × 100 = 2800 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 12 × 50 = 600
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #55 at 65s | Total penalty: 3685 | proven floor: 2400 | still improvable: at most 1285 (35%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 11 × 50 = 550
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 3 × 50 = 150
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #56 at 66s | Total penalty: 3635 | proven floor: 2400 | still improvable: at most 1235 (34%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 11 × 50 = 550
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 9 × 15 = 135
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #57 at 66s | Total penalty: 3620 | proven floor: 2400 | still improvable: at most 1220 (34%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 11 × 50 = 550
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #58 at 67s | Total penalty: 3610 | proven floor: 2400 | still improvable: at most 1210 (34%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 10 × 50 = 500
+      ├── Large gaps (> 4 slots): 4 × 20 = 80
+      ├── Back-to-back classes: 8 × 15 = 120
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #59 at 67s | Total penalty: 3605 | proven floor: 2400 | still improvable: at most 1205 (33%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 10 × 50 = 500
+      ├── Large gaps (> 4 slots): 4 × 20 = 80
+      ├── Back-to-back classes: 7 × 15 = 105
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #60 at 67s | Total penalty: 3590 | proven floor: 2400 | still improvable: at most 1190 (33%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 10 × 50 = 500
+      ├── Large gaps (> 4 slots): 4 × 20 = 80
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #61 at 67s | Total penalty: 3570 | proven floor: 2400 | still improvable: at most 1170 (33%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 10 × 50 = 500
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #62 at 67s | Total penalty: 3555 | proven floor: 2400 | still improvable: at most 1155 (32%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 10 × 50 = 500
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 5 × 15 = 75
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #63 at 69s | Total penalty: 3540 | proven floor: 2400 | still improvable: at most 1140 (32%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 10 × 50 = 500
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 4 × 15 = 60
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #64 at 70s | Total penalty: 3520 | proven floor: 2400 | still improvable: at most 1120 (32%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 9 × 50 = 450
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 2 × 10 = 20
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #65 at 70s | Total penalty: 3510 | proven floor: 2400 | still improvable: at most 1110 (32%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 9 × 50 = 450
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #66 at 71s | Total penalty: 3490 | proven floor: 2400 | still improvable: at most 1090 (31%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 9 × 50 = 450
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 1 × 100 = 100
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #67 at 71s | Total penalty: 3410 | proven floor: 2400 | still improvable: at most 1010 (30%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 9 × 50 = 450
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #68 at 71s | Total penalty: 3390 | proven floor: 2400 | still improvable: at most 990 (29%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 9 × 50 = 450
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #69 at 72s | Total penalty: 3340 | proven floor: 2400 | still improvable: at most 940 (28%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 8 × 50 = 400
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 6 × 15 = 90
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #70 at 72s | Total penalty: 3325 | proven floor: 2400 | still improvable: at most 925 (28%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 8 × 50 = 400
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 5 × 15 = 75
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #71 at 76s | Total penalty: 3295 | proven floor: 2400 | still improvable: at most 895 (27%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 7 × 50 = 350
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 5 × 15 = 75
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #72 at 76s | Total penalty: 3270 | proven floor: 2400 | still improvable: at most 870 (27%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 27 × 100 = 2700 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 7 × 50 = 350
+      ├── Large gaps (> 4 slots): 3 × 20 = 60
+      ├── Back-to-back classes: 4 × 15 = 60
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 2 × 50 = 100
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #73 at 78s | Total penalty: 3000 | proven floor: 2400 | still improvable: at most 600 (20%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 25 × 100 = 2500 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 7 × 50 = 350
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 4 × 15 = 60
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #74 at 79s | Total penalty: 2935 | proven floor: 2400 | still improvable: at most 535 (18%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 25 × 100 = 2500 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 6 × 50 = 300
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 3 × 15 = 45
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #75 at 79s | Total penalty: 2925 | proven floor: 2400 | still improvable: at most 525 (18%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 25 × 100 = 2500 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 6 × 50 = 300
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 3 × 15 = 45
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #76 at 79s | Total penalty: 2905 | proven floor: 2400 | still improvable: at most 505 (17%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 25 × 100 = 2500 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 6 × 50 = 300
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 3 × 15 = 45
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 1 × 10 = 10
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #77 at 80s | Total penalty: 2865 | proven floor: 2400 | still improvable: at most 465 (16%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 25 × 100 = 2500 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 5 × 50 = 250
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 3 × 15 = 45
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #78 at 85s | Total penalty: 2845 | proven floor: 2400 | still improvable: at most 445 (16%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 25 × 100 = 2500 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 5 × 50 = 250
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 3 × 15 = 45
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #79 at 90s | Total penalty: 2780 | proven floor: 2400 | still improvable: at most 380 (14%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 25 × 100 = 2500 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 4 × 50 = 200
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 2 × 15 = 30
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #80 at 98s | Total penalty: 2680 | proven floor: 2400 | still improvable: at most 280 (10%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 24 × 100 = 2400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 4 × 50 = 200
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 2 × 15 = 30
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 1 × 50 = 50
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #81 at 103s | Total penalty: 2635 | proven floor: 2400 | still improvable: at most 235 (9%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 24 × 100 = 2400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 3 × 50 = 150
+      ├── Large gaps (> 4 slots): 2 × 20 = 40
+      ├── Back-to-back classes: 3 × 15 = 45
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 0 × 50 = 0
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #82 at 106s | Total penalty: 2615 | proven floor: 2400 | still improvable: at most 215 (8%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 24 × 100 = 2400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 3 × 50 = 150
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 3 × 15 = 45
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 0 × 50 = 0
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #83 at 106s | Total penalty: 2570 | proven floor: 2400 | still improvable: at most 170 (7%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 24 × 100 = 2400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 3 × 50 = 150
+      ├── Large gaps (> 4 slots): 1 × 20 = 20
+      ├── Back-to-back classes: 0 × 15 = 0
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 0 × 50 = 0
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #84 at 106s | Total penalty: 2550 | proven floor: 2400 | still improvable: at most 150 (6%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 24 × 100 = 2400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 3 × 50 = 150
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 0 × 15 = 0
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 0 × 50 = 0
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #85 at 141s | Total penalty: 2515 | proven floor: 2400 | still improvable: at most 115 (5%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 24 × 100 = 2400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 2 × 50 = 100
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 1 × 15 = 15
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 0 × 50 = 0
+      └── Room under-use (slots): 0 × 500 = 0
+
+   🎉 Solution #86 at 142s | Total penalty: 2500 | proven floor: 2400 | still improvable: at most 100 (4%)
+      ├── Virtual rooms needed: 0 × 10000 = 0
+      ├── Classes on non-working days: 24 × 100 = 2400 (at least 24 unavoidable)
+      ├── Isolated days (1 class): 2 × 50 = 100
+      ├── Large gaps (> 4 slots): 0 × 20 = 0
+      ├── Back-to-back classes: 0 × 15 = 0
+      ├── Teacher daily limit exceeded: 0 × 100 = 0
+      ├── Oversized rooms: 0 × 10 = 0
+      ├── Teacher preferences not met: 0 × 50 = 0
+      └── Room under-use (slots): 0 × 500 = 0
+
+   Solver status: FEASIBLE after 349.3s, 86 solution(s)
 
 ========================================================================
-🏗️ ROOM PLAN
+🏢 Every session has a real room.
 ========================================================================
-Lab kinds: C: one kind per equipment set of the labs in the Rooms sheet
-Classes kept to Mon, Tue, Wed, Thu, Fri (weekend cohorts keep their own times); room lists, capacities and room closures ignored.
-One room offers 49 teaching hours a week on the working days. 'Use' = hours booked on the working days / hours the planned rooms offer then; 'Full' = hours a week when every room of the kind is busy.
-
-Kind                               Sessions   Hours  Rooms  Have now    Use   Full
-Theory room                             138     239      5         9    87%  29.5h (= minimum)
-Lab [general+it]                         34      92      2         3    86%  37.5h
-Lab [general]                             0       0      0         2            0h
-Lab [digital+embedded]                   16      46      1         1    86%    46h
-Lab [circuits]                           14      40      1         1    73%    40h
-Lab [digital]                             0       0      0         1            0h
-Lab [embedded+robotics]                  13      36      1         1    69%    36h
-Lab [mechanics]                           3       9      1         1    18%     9h
-Total                                                   11
-
-Per equipment item (planned labs that have it / minimum from hours alone):
-   Labs with 'circuits'             1 planned, at least 1, 1 now  (= minimum)
-   Labs with 'digital'              1 planned, at least 1, 2 now  (= minimum)
-   Labs with 'embedded'             2 planned, at least 1, 2 now
-   Labs with 'general'              2 planned, at least 1, 5 now
-   Labs with 'it'                   2 planned, at least 2, 3 now  (= minimum)
-   All labs                         6 planned, at least 5, 10 now
-   Labs with 'mechanics'            1 planned, at least 1, 1 now  (= minimum)
-   Labs with 'robotics'             1 planned, at least 1, 1 now  (= minimum)
-
-✅ Proven minimum: no plan with fewer (weighted) rooms satisfies all the rules.
-
-Timetable quality with these rooms: penalty 115
-   ├── Isolated days (1 class): 2 × 50
-   ├── Back-to-back classes: 1 × 15
-========================================================================
-✅ Room plan saved in room_planning/: room_plan.xlsx, semester_timetable.xlsx, Master_Timeline_Schedule.xlsx, interactive_timetable.html
-🗂️ Run saved in run history: runs/2026-12-18_220139_planning
+✅ All output files saved: semester_timetable.xlsx, Master_Timeline_Schedule.xlsx, interactive_timetable.html, log.txt

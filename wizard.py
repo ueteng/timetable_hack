@@ -1,6 +1,7 @@
 import streamlit as st
 import pandas as pd
 import os
+import shutil
 import sys
 import io
 import json
@@ -93,26 +94,161 @@ def enqueue_output(out, q):
         q.put(line)
     out.close()
 
-steps_list = [
-    "1. Upload Data Files & Settings", 
-    "2. Run Scheduler", 
-    "3. Export Results & Verify",
-    "4. Coordinator Toolbox"
-]
+PAGE_DASH, PAGE_INPUTS, PAGE_RUN, PAGE_TT = "🏠 Dashboard", "📥 Inputs & settings", "🚀 Run", "📅 Timetables"
+PAGE_TOOLS, PAGE_AI, PAGE_RESULTS, PAGE_HISTORY = "🧰 Toolbox", "🤖 Assistant", "✅ Results & audit", "🗂️ History"
+PAGES = [PAGE_DASH, PAGE_INPUTS, PAGE_RUN, PAGE_TT, PAGE_TOOLS, PAGE_AI, PAGE_RESULTS, PAGE_HISTORY]
+if st.session_state.get("page") not in PAGES:
+    st.session_state.page = PAGE_DASH
 
-st.sidebar.title("Navigation")
-selected_step_name = st.sidebar.radio(
-    "Go to Step:", 
-    steps_list, 
-    index=st.session_state.step - 1
-)
-st.session_state.step = steps_list.index(selected_step_name) + 1
 
-st.markdown('<div style="font-size: 2rem; font-weight: 700; color: #1e293b; margin-bottom: 1rem;">University Timetabling System</div>', unsafe_allow_html=True)
+def goto(target):
+    st.session_state.page = target
 
-# --- STEP 1: UPLOAD DATA FILES & PROGRAM SETTINGS ---
-if st.session_state.step == 1:
-    st.subheader("Step 1: Upload the Input Workbook & Program Settings")
+
+def cached(key, paths, fn):
+    """fn() is re-run only when one of the files changes (per visitor)."""
+    stamp = tuple(os.path.getmtime(p) if os.path.exists(p) else 0 for p in paths)
+    store = st.session_state.setdefault("_cache", {})
+    if key not in store or store[key][0] != stamp:
+        store[key] = (stamp, fn())
+    return store[key][1]
+
+
+def load_tt(path="semester_timetable.xlsx"):
+    from core.toolbox import Timetable
+    def make():
+        try:
+            return Timetable.load(path)
+        except FileNotFoundError:
+            return None
+    return cached(f"tt:{path}", [path, WORKBOOK_FILE, "config.json"], make)
+
+
+st.markdown("""
+<style>
+.block-container{padding-top:2.2rem}
+.hero{background:linear-gradient(120deg,#1e3a8a,#4f46e5 60%,#7c3aed);color:#fff;border-radius:14px;padding:22px 26px;margin-bottom:18px}
+.hero h1{color:#fff;font-size:1.9rem;margin:0 0 4px 0;padding:0}
+.hero p{color:#e0e7ff;margin:0;font-size:1rem}
+.card{border:1px solid rgba(128,128,128,.25);border-radius:12px;padding:14px 16px;height:100%}
+.card h4{margin:0 0 6px 0;font-size:1rem}
+.card p{margin:0;opacity:.8;font-size:.9rem}
+.big{font-size:2.1rem;font-weight:700;line-height:1.1}
+.muted{opacity:.7;font-size:.85rem}
+</style>""", unsafe_allow_html=True)
+
+with st.sidebar:
+    st.markdown("## 📅 TimeTable Studio")
+    st.caption("AI timetable generator & assistant")
+    page = st.radio("Go to", PAGES, key="page", label_visibility="collapsed")
+    st.markdown("---")
+    running = st.session_state.get("scheduler_running")
+    st.caption(("🟢 Solver running" if running else "⚪ Solver idle") + f" · workspace `{st.session_state.get('ws_id', '')}`")
+    st.caption("Your own copy: inputs, runs and results here are private to this browser tab "
+               "(bookmark the address to come back).")
+
+
+# --- DASHBOARD ---
+if page == PAGE_DASH:
+    st.markdown('<div class="hero"><h1>TimeTable Studio</h1><p>Clash-free university timetables in minutes, '
+                'the fewest rooms you really need, and an AI coordinator that answers the everyday questions.</p></div>',
+                unsafe_allow_html=True)
+
+    def _inputs_summary():
+        from core.settings import settings_from_config
+        from core.readers.workbook import load_problem
+        from core.events import build_events
+        p = load_problem(settings_from_config(st.session_state.config))
+        return {"programs": sorted({c.program for c in p.courses}), "semesters": len({(c.program, c.semester) for c in p.courses}),
+                "sections": len({(c.program, c.semester, s) for c in p.courses for s in c.sections}),
+                "courses": len({(c.program, c.semester, c.alias) for c in p.courses}), "sessions": len(build_events(p)),
+                "teachers": len(p.teachers), "rooms": len(p.rooms),
+                "labs": sum(1 for r in p.rooms.values() if r.type.lower() == "lab"), "errors": len(p.issues.errors)}
+
+    def _penalty():
+        import re as _re
+        if not os.path.exists("log.txt"):
+            return None
+        last = None
+        for line in open("log.txt", encoding="utf-8", errors="ignore"):
+            m = _re.search(r"Total penalty: (\d+) \| proven floor: (\d+)", line)
+            if m:
+                last = (int(m.group(1)), int(m.group(2)))
+        return last
+
+    def _plan():
+        f = os.path.join("room_planning", "room_plan.xlsx")
+        if not os.path.exists(f):
+            return None
+        df = pd.read_excel(f, sheet_name="Room plan")
+        total = df[df["Kind"] == "Total"]["Rooms needed"]
+        have = pd.to_numeric(df["Have now"], errors="coerce").sum()
+        proven = df[df["Kind"] == "Proven minimum"]["Equipment"]
+        return {"needed": int(total.iloc[0]) if len(total) else None, "have": int(have),
+                "proven": bool(len(proven)) and str(proven.iloc[0]).lower() == "yes"}
+
+    if not os.path.exists(WORKBOOK_FILE):
+        st.warning("No input workbook yet: upload one on the Inputs page.")
+    else:
+        info = cached("dash_inputs", [WORKBOOK_FILE, "config.json"], _inputs_summary)
+        st.markdown(f"#### 📚 {', '.join(info['programs'])}: the curriculum to schedule")
+        c = st.columns(6)
+        for col, (label, val) in zip(c, [("Semesters", info["semesters"]), ("Sections", info["sections"]),
+                                         ("Courses", info["courses"]), ("Classes a week", info["sessions"]),
+                                         ("Teachers", info["teachers"]), (f"Rooms ({info['labs']} labs)", info["rooms"])]):
+            col.metric(label, val)
+        if info["errors"]:
+            st.error(f"The workbook has {info['errors']} error(s): see the pre-check on the Inputs page.")
+
+    st.markdown("#### 📅 Current timetable")
+    tt = load_tt()
+    if tt is None:
+        st.info("No timetable yet. Go to **Run** to build one.")
+    else:
+        audit = cached("dash_audit", ["semester_timetable.xlsx", WORKBOOK_FILE, "config.json"], run_constraint_audit)
+        pen = _penalty()
+        m = audit.get("soft_metrics", {})
+        when = time.strftime("%d %b %Y, %H:%M", time.localtime(os.path.getmtime("semester_timetable.xlsx")))
+        c = st.columns(5)
+        c[0].metric("Clashes", "0 ✅" if audit.get("passed_hard") else f"{len(audit.get('hard_violations', []))} ❌",
+                    help="Hard rules checked by an independent audit: no teacher, room or section double-booked, every rule kept")
+        c[1].metric("Classes placed", f"{len(tt.sessions)}")
+        rooms_used = len({s.room for s in tt.sessions if s.room and not s.room.startswith("⚠")})
+        c[2].metric("Rooms used", f"{rooms_used}", help="Rooms with at least one class")
+        if pen:
+            gap = pen[0] - pen[1]
+            c[3].metric("Penalty", f"{pen[0]:,}", delta=f"+{gap:,} vs best possible" if gap else "best possible",
+                        delta_color="inverse" if gap else "off", help="Lower is better. The proven floor is the best any timetable could do.")
+        c[4].metric("1-class days", m.get("isolated_day_instances", 0), help="Days a section comes in for one class only")
+        st.caption(f"Last built {when}. Weekend classes: {m.get('non_working_day_sessions', 0)} (weekend sections) · "
+                   f"large gaps: {m.get('large_gap_instances', 0)} · extra rooms needed: {m.get('virtual_rooms_count', 0)}")
+        b = st.columns(3)
+        b[0].button("📅 View timetables", on_click=goto, args=(PAGE_TT,), use_container_width=True)
+        b[1].button("🧰 Coordinator toolbox", on_click=goto, args=(PAGE_TOOLS,), use_container_width=True)
+        b[2].button("🤖 Ask the assistant", on_click=goto, args=(PAGE_AI,), use_container_width=True)
+
+    plan = cached("dash_plan", [os.path.join("room_planning", "room_plan.xlsx")], _plan)
+    if plan and plan["needed"]:
+        st.markdown("#### 🏗️ Room planning")
+        c = st.columns([1, 1, 2])
+        c[0].metric("Rooms really needed", plan["needed"], delta=f"{plan['needed'] - plan['have']} vs today", delta_color="inverse")
+        c[1].metric("Rooms listed today", plan["have"])
+        c[2].markdown(f"<div class='card'><h4>{'Proven minimum ✅' if plan['proven'] else 'Best found so far'}</h4>"
+                      f"<p>The whole curriculum fits in <b>{plan['needed']}</b> rooms and labs of the right kinds "
+                      f"instead of {plan['have']}. Details on <b>Results &amp; audit</b>.</p></div>", unsafe_allow_html=True)
+
+    st.markdown("#### 🧭 How it works")
+    steps = [("1 · Inputs", "One Excel workbook: rooms, curriculum, teachers and rules. Download the example or a blank template."),
+             ("2 · Run", "The optimiser (Google OR-Tools CP-SAT) places every class with no clashes, then keeps improving quality."),
+             ("3 · Timetables", "Week grids for every section, teacher and room; Excel and HTML downloads."),
+             ("4 · Toolbox & assistant", "Clashes, enrolment options, free slots and rooms — or just ask in plain words.")]
+    c = st.columns(4)
+    for col, (h, p) in zip(c, steps):
+        col.markdown(f"<div class='card'><h4>{h}</h4><p>{p}</p></div>", unsafe_allow_html=True)
+
+# --- INPUTS & SETTINGS ---
+elif page == PAGE_INPUTS:
+    st.subheader("📥 Inputs & settings")
     st.write("Upload the input workbook and configure operational hours, working days, credit mappings, teacher rest rules, and solver settings.")
 
     wcol1, wcol2 = st.columns([2, 1])
@@ -140,9 +276,26 @@ if st.session_state.step == 1:
         if st.session_state.get("blank_bytes"):
             st.download_button("📥 Download blank template", st.session_state.blank_bytes,
                                file_name="timetable_input_blank.xlsx", use_container_width=True)
+        if os.path.exists(WORKBOOK_FILE):
+            with open(WORKBOOK_FILE, "rb") as f:
+                st.download_button("📥 Workbook in use", f.read(), file_name=WORKBOOK_FILE,
+                                   use_container_width=True, key="dl_wb_in_use",
+                                   help="The workbook this workspace uses now (the made-up BSEE example unless you uploaded your own).")
+        if st.button("↩️ Start over with the example", use_container_width=True,
+                     disabled=bool(st.session_state.get("scheduler_running")),
+                     help="Replaces this workspace's workbook, settings and results with the example and its ready results."):
+            for name in os.listdir("."):
+                if os.path.isdir(name):
+                    shutil.rmtree(name, ignore_errors=True)
+                else:
+                    os.remove(name)
+            workspace.reset(os.getcwd())
+            for k in ["config", "_cache", "audit_results", "precheck"]:
+                st.session_state.pop(k, None)
+            st.rerun()
 
     st.markdown("### 🔍 Pre-check")
-    st.write("Reads the inputs with the saved settings and lists every unknown teacher, room or course, bad time, impossible lock, and workload problem, before you run the solver. (It also runs automatically at the start of Step 2.)")
+    st.write("Reads the inputs with the saved settings and lists every unknown teacher, room or course, bad time, impossible lock, and workload problem, before you run the solver. (It also runs automatically at the start of every run.)")
     if st.button("🔍 Run pre-check", use_container_width=True):
         with st.spinner("Checking inputs..."):
             try:
@@ -165,11 +318,9 @@ if st.session_state.step == 1:
     st.markdown("### 🎓 Program Structure & Operational Configuration")
     st.write("Organize your operational hours, schedule mode, credit mappings, and advanced penalty weights below.")
     
-    cfg_tab1, cfg_tab2, cfg_tab3 = st.tabs([
-        "📅 Operational Hours & Mode", 
-        "⏱️ Credit Mappings & Rest Rules", 
-        "⚙️ Soft Penalties & Hyperparameters"
-    ])
+    cfg_tab1 = st.container()
+    with st.expander("⚙️ Advanced settings: session lengths, rest rules, penalty weights, solver limits"):
+        cfg_tab2, cfg_tab3 = st.tabs(["⏱️ Session lengths & rest", "⚖️ Penalties & solver"])
 
     with cfg_tab1:
         prg_c1, prg_c2 = st.columns(2)
@@ -210,7 +361,7 @@ if st.session_state.step == 1:
                 rerun_baseline = st.selectbox("Stay close to", choices, index=choices.index(rerun_baseline),
                                               format_func=lambda f: names[f], key="cfg_rerun_baseline",
                                               help="The timetable this Re-run keeps as intact as possible. Label a run "
-                                                   "(e.g. 'Published v1.9') in Step 3 to find it here.")
+                                                   "(e.g. 'Published v1.9') on the History page to find it here.")
                 rerun_keep = st.checkbox("Keep what still fits (sessions whose time and room are still allowed do not move)",
                                          value=rerun_keep, key="cfg_rerun_keep",
                                          help="Unticked: every change is only penalised, so the solver may move things if "
@@ -303,14 +454,14 @@ if st.session_state.step == 1:
         st.success("Configuration saved successfully to config.json!")
 
 # --- STEP 2: RUN SCHEDULER ---
-elif st.session_state.step == 2:
-    st.subheader("Step 2: Live Backend Scheduler Console")
+elif page == PAGE_RUN:
+    st.subheader("🚀 Run the optimiser")
     st.write("Execute `core/scheduler.py` directly. Latest logs naturally appear at the bottom with auto-scrolling.")
     
     missing_files = [] if os.path.exists(WORKBOOK_FILE) else ["Timetable input workbook"]
     
     if missing_files:
-        st.error(f"Missing required file(s): {', '.join(missing_files)}. Please upload them in Step 1.")
+        st.error(f"Missing required file(s): {', '.join(missing_files)}. Please upload them on the Inputs page.")
     else:
         col_ctrl1, col_ctrl2 = st.columns([1, 1])
         
@@ -452,11 +603,11 @@ elif st.session_state.step == 2:
             st.rerun()
 
 # --- STEP 3: EXPORT RESULTS & VERIFY ---
-elif st.session_state.step == 3:
-    st.subheader("Step 3: Download Generated Timetables, Logs & Audit Results")
+elif page == PAGE_RESULTS:
+    st.subheader("✅ Results & audit")
 
     plan_file = os.path.join("room_planning", "room_plan.xlsx")
-    if st.session_state.config.get("schedule_mode") == "Room Planning":
+    if os.path.exists(plan_file) or st.session_state.config.get("schedule_mode") == "Room Planning":
         st.markdown("### 🏗️ Room Plan")
         if os.path.exists(plan_file):
             st.caption(f"From the last Room Planning run ({time.strftime('%d %b %Y %H:%M', time.localtime(os.path.getmtime(plan_file)))}). "
@@ -487,7 +638,7 @@ elif st.session_state.step == 3:
                         st.download_button(label, f.read(), file_name=f"planned_{fname}" if fname != "room_plan.xlsx" else fname,
                                            use_container_width=True, key=f"plan_dl_{fname}")
         else:
-            st.info("No room plan yet: run the scheduler in Step 2 with 'Room Planning' selected.")
+            st.info("No room plan yet: choose 'Room Planning' on the Inputs page, then Run.")
         st.markdown("---")
         st.markdown("### Files from the last timetable run (real rooms)")
 
@@ -500,7 +651,7 @@ elif st.session_state.step == 3:
         if pending:
             st.write("The relabelled timetable uses these names, but the workbook still has them in the "
                      "*New Theory/Lab Teacher* columns. When the change is final, copy them into *Theory Teacher* / "
-                     "*Lab Teacher* so the next solve uses them. The Step 2 log says whether the new teachers clash.")
+                     "*Lab Teacher* so the next solve uses them. The Run log says whether the new teachers clash.")
             st.dataframe(pd.DataFrame([{"Program": k[0], "Semester": k[1], "Course": k[2], "Section": k[3],
                                         "Type": k[4], "New teacher(s)": v} for k, v in pending.items()]),
                          use_container_width=True, hide_index=True)
@@ -590,32 +741,6 @@ elif st.session_state.step == 3:
             st.info("Log file not found yet.")
 
     st.markdown("---")
-    st.markdown("### 🗂️ Run history")
-    from core.rerun import list_runs, describe_run, set_label
-    runs = list_runs()
-    if not runs:
-        st.info("No runs saved yet. Every finished run is copied to the runs folder (outputs, log, settings and input workbook).")
-    else:
-        st.dataframe(pd.DataFrame([{"Label": r["label"], "When": r["time"], "Mode": r["mode"],
-                                    "Baseline": (os.path.basename(os.path.dirname(r["baseline"])) or "current file") if r.get("baseline") else "",
-                                    "Folder": r["folder"]} for r in runs]),
-                     use_container_width=True, hide_index=True, height=min(35 * len(runs) + 38, 300))
-        h1, h2 = st.columns([2, 1])
-        with h1:
-            pick = st.selectbox("Run", [r["folder"] for r in runs], format_func=lambda f: describe_run(next(r for r in runs if r["folder"] == f)), key="hist_pick")
-            label = st.text_input("Label (e.g. 'Published v1.9')", value=next(r["label"] for r in runs if r["folder"] == pick), key=f"hist_label_{pick}")
-            if st.button("💾 Save label", key="hist_save"):
-                set_label(pick, label)
-                st.success("Label saved. Pick this run under 'Stay close to' for a Re-run.")
-        with h2:
-            for fname in ["semester_timetable.xlsx", "room_plan.xlsx", "timetable_input.xlsx", "log.txt"]:
-                path = os.path.join(pick, fname)
-                if os.path.exists(path):
-                    with open(path, "rb") as f:
-                        st.download_button(f"📥 {fname}", f.read(), file_name=f"{os.path.basename(pick)}_{fname}",
-                                           use_container_width=True, key=f"hist_dl_{fname}")
-
-    st.markdown("---")
     st.markdown("### 🔍 Post-Generation Constraint Verifier Audit")
     st.write("Run a comprehensive verification check on `semester_timetable.xlsx` to audit hard and soft constraints.")
 
@@ -665,8 +790,8 @@ elif st.session_state.step == 3:
                 st.text(log_entry)
 
 # --- STEP 4: COORDINATOR TOOLBOX ---
-elif st.session_state.step == 4:
-    st.subheader("Step 4: Coordinator Toolbox")
+elif page == PAGE_TOOLS:
+    st.subheader("🧰 Coordinator toolbox")
     st.write("Answers from the current timetable: clashes, enrolment options for repeating students, free times and free rooms.")
     from core.toolbox import Timetable, hhmm
 
@@ -674,7 +799,7 @@ elif st.session_state.step == 4:
         tt = Timetable.load()
     except FileNotFoundError:
         tt = None
-        st.error("❌ No timetable yet. Run the scheduler in Step 2 first.")
+        st.error("❌ No timetable yet. Go to Run to build one.")
 
     if tt is not None:
         groups = tt.groups()
@@ -811,17 +936,79 @@ elif st.session_state.step == 4:
             if len(df_rows):
                 st.text_area("Tab-separated, to paste into Excel", df_rows.to_csv(sep="\t", index=False), height=160, key="tb_lk_txt")
 
-st.markdown("---")
-col_prev, col_next = st.columns([1, 1])
+# --- TIMETABLES ---
+elif page == PAGE_TT:
+    st.subheader("📅 Timetables")
+    from core.weekgrid import week_html, page_html
+    sources = [("semester_timetable.xlsx", "Current timetable (real rooms)")]
+    if os.path.exists(os.path.join("room_planning", "semester_timetable.xlsx")):
+        sources.append((os.path.join("room_planning", "semester_timetable.xlsx"), "Room plan timetable (planned rooms)"))
+    c0, c1, c2 = st.columns([2, 1, 2])
+    src = c0.selectbox("Timetable", [s[0] for s in sources], format_func=dict(sources).get, key="tt_src")
+    tt = load_tt(src)
+    if tt is None:
+        st.info("No timetable yet. Go to **Run** to build one.")
+    else:
+        kind = c1.radio("Week of", ["Section", "Teacher", "Room"], key="tt_kind", horizontal=False)
+        if kind == "Section":
+            groups = tt.groups()
+            pick = c2.selectbox("Section", groups, format_func=lambda g: f"{g[0]} semester {g[1]} section {g[2]}", key="tt_g")
+            sessions, show, title = tt.week_of(group=pick), "teacher", f"{pick[0]} semester {pick[1]} section {pick[2]}"
+        elif kind == "Teacher":
+            pick = c2.selectbox("Teacher", tt.teachers(), key="tt_t")
+            sessions, show, title = tt.week_of(teacher=pick), "section", pick
+        else:
+            rooms = sorted({s.room for s in tt.sessions if s.room})
+            pick = c2.selectbox("Room", rooms, key="tt_r")
+            sessions, show, title = tt.week_of(room=pick), "section", pick
+        hours = sum(s.end - s.start for s in sessions) / 60
+        st.caption(f"{len(sessions)} classes · {hours:g} hours a week · hover a class for details")
+        days = tt.settings.working_days if tt.settings else None
+        grid = week_html(sessions, show=show, days=days)
+        st.markdown(grid, unsafe_allow_html=True)
+        d1, d2, d3 = st.columns(3)
+        d1.download_button("📥 This week (HTML, prints well)", page_html(title, f"{len(sessions)} classes", grid),
+                           file_name=f"week_{re.sub(r'[^A-Za-z0-9]+', '_', title)}.html", mime="text/html", use_container_width=True)
+        folder = os.path.dirname(src)
+        for col, (fname, label) in zip([d2, d3], [("semester_timetable.xlsx", "📥 All classes (Excel)"),
+                                                 ("Master_Timeline_Schedule.xlsx", "📥 Rooms by day (Excel)")]):
+            path = os.path.join(folder, fname)
+            if os.path.exists(path):
+                with open(path, "rb") as f:
+                    col.download_button(label, f.read(), file_name=fname, use_container_width=True, key=f"tt_dl_{fname}")
 
-with col_prev:
-    if st.session_state.step > 1:
-        if st.button("⬅️ Previous Step", use_container_width=True):
-            st.session_state.step -= 1
-            st.rerun()
+# --- ASSISTANT ---
+elif page == PAGE_AI:
+    st.subheader("🤖 Assistant")
+    st.info("The AI assistant is coming next: ask about clashes, enrolment, free slots and rooms in plain words, "
+            "and turn plain-word rules into workbook rows.")
 
-with col_next:
-    if st.session_state.step < 4:
-        if st.button("Next Step ➡️", type="primary", use_container_width=True):
-            st.session_state.step += 1
-            st.rerun()
+# --- HISTORY ---
+elif page == PAGE_HISTORY:
+    st.subheader("🗂️ Run history")
+    st.caption("Every finished run is kept here with its outputs, log, settings and input workbook. "
+               "Label a run to find it again, e.g. as the baseline for a Re-run.")
+    from core.rerun import list_runs, describe_run, set_label
+    runs = list_runs()
+    if not runs:
+        st.info("No runs saved yet. Every finished run is copied to the runs folder (outputs, log, settings and input workbook).")
+    else:
+        st.dataframe(pd.DataFrame([{"Label": r["label"], "When": r["time"], "Mode": r["mode"],
+                                    "Baseline": (os.path.basename(os.path.dirname(r["baseline"])) or "current file") if r.get("baseline") else "",
+                                    "Folder": r["folder"]} for r in runs]),
+                     use_container_width=True, hide_index=True, height=min(35 * len(runs) + 38, 300))
+        h1, h2 = st.columns([2, 1])
+        with h1:
+            pick = st.selectbox("Run", [r["folder"] for r in runs], format_func=lambda f: describe_run(next(r for r in runs if r["folder"] == f)), key="hist_pick")
+            label = st.text_input("Label (e.g. 'Published v1.9')", value=next(r["label"] for r in runs if r["folder"] == pick), key=f"hist_label_{pick}")
+            if st.button("💾 Save label", key="hist_save"):
+                set_label(pick, label)
+                st.success("Label saved. Pick this run under 'Stay close to' for a Re-run.")
+        with h2:
+            for fname in ["semester_timetable.xlsx", "room_plan.xlsx", "timetable_input.xlsx", "log.txt"]:
+                path = os.path.join(pick, fname)
+                if os.path.exists(path):
+                    with open(path, "rb") as f:
+                        st.download_button(f"📥 {fname}", f.read(), file_name=f"{os.path.basename(pick)}_{fname}",
+                                           use_container_width=True, key=f"hist_dl_{fname}")
+
