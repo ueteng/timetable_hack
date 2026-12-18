@@ -419,7 +419,8 @@ def ask(history, tools, api_key, model=None, on_tool=None):
         except AssistantError as e:
             last_err = e
             text = str(e).lower()
-            if any(k in text for k in ("model", "decommissioned", "not found", "does not exist", "404")):
+            if any(k in text for k in ("model", "decommissioned", "not found", "does not exist", "404",
+                                       "429", "rate limit", "rate_limit", "tokens per", "requests per", "503", "over capacity")):
                 messages = [{"role": "system", "content": SYSTEM}] + history[-12:]
                 calls = []
                 continue
