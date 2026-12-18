@@ -4,11 +4,125 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Timetable Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <style>*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}
+html{line-height:1.5;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+h1,h2,h3,h4,p{margin:0;font-size:inherit;font-weight:inherit}
+button,input{font:inherit;color:inherit;margin:0}
+button{background:transparent;cursor:pointer;padding:0}
+table{border-collapse:collapse;text-indent:0;border-color:inherit}
+
+.align-middle{vertical-align:middle}
+.bg-emerald-600{background-color:#059669}
+.bg-indigo-500\/20{background-color:rgba(99,102,241,0.2)}
+.bg-indigo-600{background-color:#4f46e5}
+.bg-slate-700{background-color:#334155}
+.bg-slate-800{background-color:#1e293b}
+.bg-slate-800\/30{background-color:rgba(30,41,59,0.3)}
+.bg-slate-800\/50{background-color:rgba(30,41,59,0.5)}
+.bg-slate-800\/80{background-color:rgba(30,41,59,0.8)}
+.bg-slate-900{background-color:#0f172a}
+.border{border-width:1px}
+.border-b{border-bottom-width:1px}
+.border-b-2{border-bottom-width:2px}
+.border-collapse{border-collapse:collapse}
+.border-indigo-500{border-color:#6366f1}
+.border-indigo-500\/30{border-color:rgba(99,102,241,0.3)}
+.border-r{border-right-width:1px}
+.border-slate-600{border-color:#475569}
+.border-slate-700{border-color:#334155}
+.border-slate-700\/50{border-color:rgba(51,65,85,0.5)}
+.border-transparent{border-color:transparent}
+.cursor-pointer{cursor:pointer}
+.divide-slate-700>:not(:first-child){border-color:#334155}
+.divide-y>:not(:first-child){border-top-width:1px}
+.duration-150{transition-duration:.15s}
+.flex{display:flex}
+.flex-1{flex:1 1 0%}
+.flex-col{flex-direction:column}
+.flex-wrap{flex-wrap:wrap}
+.font-bold{font-weight:700}
+.font-medium{font-weight:500}
+.font-normal{font-weight:400}
+.font-semibold{font-weight:600}
+.gap-1\.5{gap:0.375rem}
+.gap-2{gap:0.5rem}
+.gap-4{gap:1rem}
+.gap-6{gap:1.5rem}
+.grid{display:grid}
+.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.h-full{height:100%}
+.hidden{display:none}
+.hover\:bg-emerald-500:hover{background-color:#10b981}
+.hover\:bg-indigo-500:hover{background-color:#6366f1}
+.hover\:bg-slate-600:hover{background-color:#475569}
+.hover\:bg-slate-700:hover{background-color:#334155}
+.hover\:text-white:hover{color:#fff}
+.inline-block{display:inline-block}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.justify-center{justify-content:center}
+.leading-tight{line-height:1.25}
+.max-h-\[400px\]{max-height:400px}
+.mb-3{margin-bottom:0.75rem}
+.min-h-screen{min-height:100vh}
+.min-w-full{min-width:100%}
+.mt-0\.5{margin-top:0.125rem}
+.opacity-80{opacity:.8}
+.overflow-auto{overflow:auto}
+.overflow-hidden{overflow:hidden}
+.overflow-y-auto{overflow-y:auto}
+.p-1{padding:0.25rem}
+.p-2{padding:0.5rem}
+.p-3{padding:0.75rem}
+.p-6{padding:1.5rem}
+.pb-4{padding-bottom:1rem}
+.px-2{padding-left:0.5rem;padding-right:0.5rem}
+.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}
+.px-3{padding-left:0.75rem;padding-right:0.75rem}
+.px-4{padding-left:1rem;padding-right:1rem}
+.px-6{padding-left:1.5rem;padding-right:1.5rem}
+.py-1{padding-top:0.25rem;padding-bottom:0.25rem}
+.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}
+.py-2{padding-top:0.5rem;padding-bottom:0.5rem}
+.py-4{padding-top:1rem;padding-bottom:1rem}
+.rounded{border-radius:.25rem}
+.rounded-full{border-radius:9999px}
+.rounded-lg{border-radius:.5rem}
+.rounded-xl{border-radius:.75rem}
+.shadow-md{box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1)}
+.shadow-sm{box-shadow:0 1px 2px 0 rgba(0,0,0,.05)}
+.shadow-xl{box-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1)}
+.text-\[10px\]{font-size:10px}
+.text-\[8px\]{font-size:8px}
+.text-\[9px\]{font-size:9px}
+.text-center{text-align:center}
+.text-indigo-300{color:#a5b4fc}
+.text-indigo-600{color:#4f46e5}
+.text-left{text-align:left}
+.text-lg{font-size:1.125rem;line-height:1.75rem}
+.text-slate-100{color:#f1f5f9}
+.text-slate-300{color:#cbd5e1}
+.text-slate-400{color:#94a3b8}
+.text-slate-900{color:#0f172a}
+.text-sm{font-size:.875rem;line-height:1.25rem}
+.text-white{color:#fff}
+.text-xl{font-size:1.25rem;line-height:1.75rem}
+.text-xs{font-size:.75rem;line-height:1rem}
+.tracking-tight{letter-spacing:-.025em}
+.tracking-wide{letter-spacing:.025em}
+.tracking-wider{letter-spacing:.05em}
+.transition{transition:color .15s,background-color .15s,border-color .15s,opacity .15s,box-shadow .15s}
+.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.uppercase{text-transform:uppercase}
+.w-32{width:8rem}
+.w-full{width:100%}
+@media (min-width:640px){.sm\:flex-row{flex-direction:row}}
+@media (min-width:1024px){.lg\:flex-row{flex-direction:row}.lg\:w-80{width:20rem}}</style>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
         body {
-            font-family: 'Inter', sans-serif;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
         .custom-scrollbar::-webkit-scrollbar {
             height: 8px;

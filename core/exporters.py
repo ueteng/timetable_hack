@@ -185,11 +185,10 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Interactive Timetable Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <style>/*UTILITY_CSS*/</style>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
         body {{
-            font-family: 'Inter', sans-serif;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }}
         .custom-scrollbar::-webkit-scrollbar {{
             height: 8px;
@@ -554,6 +553,9 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
 </html>
 """
     
+    # Self-contained: the utility styles are built in (no CDN, works offline)
+    from core.minicss import css_for
+    html_content = html_content.replace("/*UTILITY_CSS*/", css_for(html_content), 1)
     with open("interactive_timetable.html", "w", encoding="utf-8") as f:
         f.write(html_content)
 
