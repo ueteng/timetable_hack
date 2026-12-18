@@ -1000,10 +1000,24 @@ elif page == PAGE_TT:
     if tt is None:
         st.info("No timetable yet. Go to **Run** to build one.")
     else:
-        kind = c1.radio("Show", ["Rooms on a day", "Section week", "Teacher week", "Room week"], key="tt_kind",
-                        horizontal=False)
+        kind = c1.radio("Show", ["All classes (interactive)", "Rooms on a day", "Section week", "Teacher week",
+                                 "Room week"], key="tt_kind", horizontal=False)
         days = tt.settings.working_days if tt.settings else None
-        if kind == "Rooms on a day":
+        if kind == "All classes (interactive)":
+            ipath = os.path.join(os.path.dirname(src), "interactive_timetable.html")
+            if os.path.exists(ipath):
+                c2.caption("Every class, rooms down the side. Tick programs, semesters, sections or teachers "
+                           "to filter; pick a day; print one day or all.")
+                with open(ipath, encoding="utf-8") as f:
+                    ihtml = f.read()
+                import streamlit.components.v1 as components
+                components.html(ihtml, height=860, scrolling=True)
+                c2.download_button("📥 Download it (works offline)", ihtml, file_name="interactive_timetable.html",
+                                   mime="text/html", use_container_width=True)
+            else:
+                st.info("This run has no interactive timetable file; run again to make one.")
+            sessions = None
+        elif kind == "Rooms on a day":
             used = {s.day for s in tt.sessions}
             day_opts = [d for d in DAYS if d in (days or DAYS[:5]) or d in used]
             day = c2.selectbox("Day", day_opts, key="tt_day")
@@ -1031,14 +1045,18 @@ elif page == PAGE_TT:
             rooms = sorted({s.room for s in tt.sessions if s.room})
             pick = c2.selectbox("Room", rooms, key="tt_r")
             sessions, show, title = tt.week_of(room=pick), "section", pick
-        if kind != "Rooms on a day":
+        if kind == "All classes (interactive)":
+            pass
+        elif kind != "Rooms on a day":
             hours = sum(s.end - s.start for s in sessions) / 60
             st.caption(f"{len(sessions)} classes · {hours:g} hours a week · hover a class for details")
             grid = week_html(sessions, show=show, days=days)
             st.markdown(grid, unsafe_allow_html=True)
         d1, d2, d3 = st.columns(3)
-        d1.download_button("📥 This week (HTML, prints well)", page_html(title, f"{len(sessions)} classes", grid),
-                           file_name=f"week_{re.sub(r'[^A-Za-z0-9]+', '_', title)}.html", mime="text/html", use_container_width=True)
+        if sessions is not None:
+            d1.download_button("📥 This view (HTML, prints well)", page_html(title, f"{len(sessions)} classes", grid),
+                               file_name=f"timetable_{re.sub(r'[^A-Za-z0-9]+', '_', title)}.html", mime="text/html",
+                               use_container_width=True)
         folder = os.path.dirname(src)
         for col, (fname, label) in zip([d2, d3], [("semester_timetable.xlsx", "📥 All classes (Excel)"),
                                                  ("Master_Timeline_Schedule.xlsx", "📥 Rooms by day (Excel)")]):

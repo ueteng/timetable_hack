@@ -118,7 +118,7 @@ table{border-collapse:collapse;text-indent:0;border-color:inherit}
 .w-32{width:8rem}
 .w-full{width:100%}
 @media (min-width:640px){.sm\:flex-row{flex-direction:row}}
-@media (min-width:1024px){.lg\:flex-row{flex-direction:row}.lg\:w-80{width:20rem}}</style>
+@media (min-width:768px){.lg\:flex-row{flex-direction:row}.lg\:w-80{width:20rem}}</style>
     <style>
         
         body {
@@ -2796,15 +2796,10 @@ table{border-collapse:collapse;text-indent:0;border-color:inherit}
             const cohortsTab = document.getElementById('sidebar-content-cohorts');
             const isCohortsVisible = cohortsTab && cohortsTab.style.display !== 'none';
             
-            if (isCohortsVisible) {
-                document.querySelectorAll("#sidebar-content-cohorts input[type='checkbox']").forEach(cb => {
-                    cb.checked = checked;
-                });
-            } else {
-                document.querySelectorAll("#sidebar-content-teachers input[type='checkbox']").forEach(cb => {
-                    cb.checked = checked;
-                });
-            }
+            // both tabs: Clear All starts from nothing, so ticking any box shows just those classes
+            document.querySelectorAll("#sidebar-content-cohorts input[type='checkbox'], #sidebar-content-teachers input[type='checkbox']").forEach(cb => {
+                cb.checked = checked;
+            });
             applyFilters();
         }
 
@@ -2836,12 +2831,14 @@ table{border-collapse:collapse;text-indent:0;border-color:inherit}
                     const sec = String(cell.getAttribute('data-section'));
                     const teacher = String(cell.getAttribute('data-teacher'));
 
-                    const matchProg = selectedPrograms.includes(prog);
-                    const matchSem = selectedSemesters.includes(sem);
-                    const matchSec = selectedSections.includes(sec);
-                    const matchTeacher = selectedTeachers.includes(teacher);
+                    // A group with nothing ticked does not filter; nothing ticked at all shows nothing.
+                    const anyTicked = selectedPrograms.length + selectedSemesters.length + selectedSections.length + selectedTeachers.length > 0;
+                    const matchProg = selectedPrograms.length === 0 || selectedPrograms.includes(prog);
+                    const matchSem = selectedSemesters.length === 0 || selectedSemesters.includes(sem);
+                    const matchSec = selectedSections.length === 0 || selectedSections.includes(sec);
+                    const matchTeacher = selectedTeachers.length === 0 || selectedTeachers.includes(teacher);
 
-                    if (matchProg && matchSem && matchSec && matchTeacher) {
+                    if (anyTicked && matchProg && matchSem && matchSec && matchTeacher) {
                         cell.classList.remove('filtered-out');
                         visibleCount++;
                     } else {

@@ -125,5 +125,5 @@ def css_for(html_text):
     if media["sm"]:
         out += "\n@media (min-width:640px){" + "".join(media["sm"]) + "}"
     if media["lg"]:
-        out += "\n@media (min-width:1024px){" + "".join(media["lg"]) + "}"
+        out += "\n@media (min-width:768px){" + "".join(media["lg"]) + "}"   # lg from 768px: filters beside the grid in the app
     return out
