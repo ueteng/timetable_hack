@@ -1,0 +1,34 @@
+# Aider assistant history
+.aider*
+
+# Python caches
+__pycache__/
+._pycache__/
+*.py[cod]
+
+# Virtual environments
+venv/
+.venv/
+
+# Generated outputs (recreated on every scheduler run)
+Master_Timeline_Schedule.xlsx
+semester_timetable.xlsx
+interactive_timetable.html
+log.txt
+room_planning/
+runs/
+timetable_input_before_relabel_*.xlsx
+
+# Excel lock files
+~$*.xlsx
+
+# Scratch diffs
+changes.diff
+precheck_report.txt
+
+# LibreOffice lock files
+.~lock.*#
+
+# The input workbook holds real data: never commit it
+timetable_input.xlsx
+timetable_input_*.xlsx

@@ -1,0 +1,37 @@
+{
+    "schedule_mode": "Brand New Run",
+    "start_hour": 8,
+    "end_hour": 18,
+    "working_days": [
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday"
+    ],
+    "theory_3_split": [
+        3,
+        3
+    ],
+    "theory_2_split": [
+        4
+    ],
+    "theory_1_split": [
+        2
+    ],
+    "teacher_rest_slots": 2,
+    "MAX_VIRTUAL": 5,
+    "penalty_virtual_room": 10000,
+    "penalty_non_working_day": 100,
+    "penalty_isolated_day": 50,
+    "penalty_large_gap": 20,
+    "penalty_teacher_daily_limit": 100,
+    "penalty_room_capacity": 10,
+    "penalty_consecutive_classes": 15,
+    "penalty_teacher_preference": 50,
+    "penalty_stability": 5000,
+    "penalty_room_under_utilization": 500,
+    "GAP_THRESHOLD_SLOTS": 4,
+    "solver_max_time": 300.0,
+    "solver_max_minutes": 0.0
+}
