@@ -210,6 +210,13 @@ if page == PAGE_DASH:
         pen = _penalty()
         m = audit.get("soft_metrics", {})
         when = time.strftime("%d %b %Y, %H:%M", time.localtime(os.path.getmtime("semester_timetable.xlsx")))
+        try:                                   # the run's own time (copies change the file time)
+            from core.rerun import list_runs
+            built = [r for r in list_runs() if r.get("mode") != "Room Planning" and r.get("has_timetable")]
+            if built:
+                when = built[0]["time"] + (f" ({built[0]['label']})" if built[0].get("label") else "")
+        except Exception:
+            pass
         c = st.columns(5)
         c[0].metric("Clashes", "0 ✅" if audit.get("passed_hard") else f"{len(audit.get('hard_violations', []))} ❌",
                     help="Hard rules checked by an independent audit: no teacher, room or section double-booked, every rule kept")

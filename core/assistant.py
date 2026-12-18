@@ -31,8 +31,12 @@ with corrected names.
 the program and there is only one, use it.
 - Times are 24-hour HH:MM. Days are Monday to Sunday.
 - To change a rule (teacher unavailable or only available at some times, fix a class at a time, \
-limit a section to some times), call propose_workbook_change. It does NOT change anything: the \
-user reviews and applies it with a button. Say so, and say that a new run is needed afterwards.
+limit a section to some times), call propose_workbook_change. It does NOT change anything yet: \
+say "I've prepared this change" (never "done" or "is now marked"), that the user applies it with \
+the button below, and that a new run is needed afterwards.
+- Free times: summarise, e.g. the best 1-3 options per day, not every start time.
+- Some sections only meet at restricted times (e.g. weekend sections); when an answer relies on \
+such a section, say so (tool results list them under section_notes).
 - Answer briefly and clearly: short sentences, bullet lists or a small table. Lead with the \
 answer (yes / no / the times), then the details.
 - If the question has nothing to do with timetabling, say what you can help with.
@@ -198,16 +202,34 @@ class Tools:
         r["group"] = f"{g[0]} {g[1]} {g[2]}"
         r["wanted"] = [f"{w[2]} (semester {w[1]})" for w in wanted]
         r["fits"] = r["fits"][:10]
+        notes = self.section_notes(g[0])
+        if notes:
+            r["section_notes"] = notes
         return r
+
+    def section_notes(self, program):
+        """Sections with restricted times (Cohorts sheet), e.g. {'D': 'only Fri 14:00-18:00; Sat; Sun'}."""
+        out = {}
+        if self.tt.problem is None:
+            return out
+        for w in self.tt.problem.cohort_windows:
+            if w.program in (program, "*"):
+                sem = f"semester {w.semester} " if w.semester else "every semester, "
+                out[f"{w.section}"] = f"{sem}section {w.section} meets only {_fmt(w.allowed)}"
+        return out
 
     def slots(self, minutes, sections=None, teachers=None, room_kind=None, equipment=None, days=None):
         groups = [self.group(s) for s in (sections or [])]
         names = [self.teacher(t) for t in (teachers or [])]
-        res = self.tt.find_slots(int(minutes), groups, names, kind=room_kind, equipment=equipment, days=days, limit=25)
+        res = self.tt.find_slots(int(minutes), groups, names, kind=room_kind, equipment=equipment, days=days, limit=400)
+        per_day = {}
         for r in res:
-            r["rooms"] = r["rooms"][:6]
+            r["rooms"] = r["rooms"][:5]
+            per_day.setdefault(r["day"], []).append(r)
         return {"for": [f"{g[0]} {g[1]} {g[2]}" for g in groups] + names, "minutes": int(minutes),
-                "start_times": res, "note": "first 25 shown" if len(res) >= 25 else ""}
+                "total_start_times": len(res),
+                "examples_per_day": {d: v[:3] for d, v in per_day.items()},
+                "days_with_no_time": [d for d in (self.tt.settings.working_days if self.tt.settings else []) if d not in per_day]}
 
     def rooms_free(self, day, start, end, kind=None):
         return {"day": day, "from": start, "to": end, "free_rooms": self.tt.free_rooms(day, start, end, kind),
