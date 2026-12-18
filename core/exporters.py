@@ -4,6 +4,15 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.table import Table, TableStyleInfo
 
+def _darker(hex_colour, factor=0.55):
+    """A darker shade of a #rrggbb colour, for the coloured left edge of a class block."""
+    h = hex_colour.lstrip("#")
+    if len(h) != 6:
+        return "#64748b"
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return "#{:02x}{:02x}{:02x}".format(int(r * factor), int(g * factor), int(b * factor))
+
+
 def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indices, extended_room_names, extended_room_types, slot_info, all_events, get_start_val, get_room_val, WORKING_DAYS, days,
                       department_name="DEPARTMENT TIMETABLE", slots_per_day=None, notes=None):
     notes = notes or {}
@@ -204,6 +213,8 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {{
             background: #94a3b8;
         }}
+        .session-card {{ border-radius: 6px; min-height: 52px; line-height: 1.25; }}
+        .event-cell {{ vertical-align: middle; }}
         .event-cell.filtered-out {{
             opacity: 0.15;
             filter: grayscale(90%);
@@ -402,9 +413,10 @@ def export_timetables(sorted_events, display_days, unique_cohorts, sorted_r_indi
                     cohort = (ev_here["program"], ev_here["semester"], ev_here["section"])
                     color = cohort_colors_html.get(cohort, "#ffffff")
                     
-                    html_content += f'                        <td colspan="{dur}" class="p-1 border-r border-slate-700 event-cell" style="background-color: {color};" '
+                    edge = _darker(color)
+                    html_content += f'                        <td colspan="{dur}" class="p-1 border-r border-slate-700 event-cell" '
                     html_content += f'data-day="{day_name}" data-program="{ev_here["program"]}" data-semester="{ev_here["semester"]}" data-section="{ev_here["section"]}" data-teacher="{ev_here["teacher"]}">'
-                    html_content += f'                            <div class="text-center rounded px-2 py-1.5 shadow-sm text-slate-900 overflow-hidden h-full flex flex-col justify-center session-card">\n'
+                    html_content += f'                            <div class="text-left rounded px-2 py-1.5 shadow-sm text-slate-900 overflow-hidden h-full flex flex-col justify-center session-card" style="background-color: {color}; border-left: 4px solid {edge};">\n'
                     html_content += f'                                <div class="font-bold text-[10px] leading-tight truncate">{ev_here["course_name"]}</div>\n'
                     html_content += f'                                <div class="text-[9px] font-medium mt-0.5">{ev_here["program"]} S{ev_here["semester"]} Sec {ev_here["section"]} ({ev_here["type"]})</div>\n'
                     html_content += f'                                <div class="text-[8px] font-semibold opacity-80 mt-0.5">👤 {ev_here["teacher"]}</div>\n'
