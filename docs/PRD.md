@@ -10,10 +10,45 @@ Live app: https://timetable-studio-ai.streamlit.app · Code: https://github.com/
 
 University departments build their weekly timetables by hand, in spreadsheets, every
 semester. A mid-size engineering department has 8 semesters, 20+ sections, 200+ classes a
-week, 40+ teachers and around 20 rooms and labs. Coordinators spend **2 to 4 weeks** on it,
-clashes (a teacher or a room in two places at once) reach students on the first day, and every
-later change (a teacher leaves, a section is added, a student repeats a course) means more
-manual rework. Planning questions such as *"do we need another lab?"* get answered by gut feel.
+week, 40+ teachers and around 20 rooms and labs. We estimate **2 to 4 weeks** of work each time.
+Clashes (a teacher or a room in two places at once) reach students, and every later change (a
+teacher leaves, a section is added, a student repeats a course) means more manual rework.
+Planning questions such as *"do we need another lab?"* get answered by gut feel.
+
+**Objective:** give a coordinator a clash-free timetable in minutes, the minimum rooms it needs,
+and a safe way to change it later, without training.
+
+### 1.1 Why existing solutions fall short
+
+| Today's option | Where it falls short |
+|---|---|
+| **Excel by hand** (what coordinators we spoke to settle on) | Flexible and familiar, but nothing stops a clash, and every change is checked by eye |
+| **Dedicated timetabling software** | One coordinator was officially trained on a package and still went back to Excel: too rigid for the exceptions a real department needs |
+| **University ERP system** | Stores the finished timetable; finding clashes takes long, detailed searches, and its modules need training first |
+| **A general AI chatbot** | Can talk about a timetable, but cannot guarantee that 200+ classes have no clash |
+
+TimeTable Studio keeps Excel as the input, so the flexibility and the habit stay, and adds what
+Excel lacks: a guarantee of no clashes, a room minimum, and plain-word questions and changes.
+
+### 1.2 Validation with target users
+
+We spoke informally with coordinators and a senior manager at a university, and drew on a team
+member's own experience of helping to build timetables for several departments.
+
+| What we heard | What we built for it |
+|---|---|
+| A senior manager responsible for 11 departments starts next semester's timetable **a full semester ahead**, because it gets so messy | First complete timetable in seconds, then steady improvement (F3, F4) |
+| Published timetables still contain many human mistakes; corrected versions keep arriving **until the mid-term exams** | Hard rules are never broken, and an independent audit re-checks them (F3, F7) |
+| Once published, a timetable is almost impossible to change. If a teacher's fixed commitment, such as a school pick-up, is missed, the teacher is stuck with it | Availability rules, also in plain words; re-runs that stay close to the published timetable (F6, F10) |
+| A new department that keeps launching programs must know its **minimum requirements** before it starts | Room planning with a proven minimum (F5) |
+| Coordinators tried other software and returned to Excel | One Excel workbook in, Excel files out (F1, F7) |
+| Clashes are found by detailed searching in the ERP system | Clash finder and assistant (F8, F9) |
+
+We also ran the optimiser on one real department's current data, and it produced a practical
+timetable. That data is private, so the public demo uses a made-up program.
+
+**Still to validate:** these were a few conversations, not a survey. Next comes a pilot with one
+department for a full semester, which will also measure the time saved and willingness to pay.
 
 ## 2. Users
 
@@ -22,6 +57,15 @@ manual rework. Planning questions such as *"do we need another lab?"* get answer
 | **Timetable coordinator** (primary) | Build a clash-free timetable fast; change it safely; answer daily questions about free times, rooms and repeating students |
 | **Head of department / dean** | Know how many rooms and labs are really needed; see quality and fairness to teachers |
 | **Teachers and students** (readers) | Clear week views; a timetable that does not change without reason |
+
+**Main user flows**
+
+1. **Plan a semester:** fill in the workbook → pre-check → room planning → run → review the week
+   grids and audit → download Excel and HTML.
+2. **Change a published timetable:** tell the assistant the new rule → review the proposal → Apply
+   → re-run close to the published timetable → publish.
+3. **Answer a daily question:** ask *"can this student also take Microcontrollers?"* → read the
+   answer and the lookups behind it.
 
 ## 3. Solution
 
@@ -70,6 +114,33 @@ One Excel workbook in (rooms, curriculum, teachers, rules), and the app produces
 | Usability | No install; works in a browser; example data preloaded; plain-language labels |
 | Portability | Exports open without internet (HTML) or in Excel |
 
+### 4.3 Acceptance criteria
+
+Checked on the made-up 8-semester example (218 classes, 42 teachers, 23 sections, 19 rooms).
+
+| Requirement | Accepted when | Result |
+|---|---|---|
+| F3 No clashes | The audit finds 0 hard-rule violations | ✅ 0 |
+| F4 Fast first result | First complete timetable in under 1 minute on the free host | ✅ about 10 seconds |
+| F4 Good quality | Penalty within 10% of the proven floor in a 6-minute run | ✅ 4% (2,500 against 2,400) |
+| F5 Room planning | Reports a minimum that is proven, not guessed | ✅ 11 rooms of 19 |
+| F7 Offline export | The HTML timetable opens and filters with no internet requests | ✅ |
+| F9 Assistant facts | Timetable answers come from tool calls, and the lookups are shown | ✅ |
+| F10 Safe changes | Nothing changes before Apply, and the old workbook is kept | ✅ |
+| F6 Stable re-run | A small rule change moves only a few published classes | Built; to be measured in the pilot |
+
+### 4.4 AI behaviour, limits and failures
+
+| Topic | Specification |
+|---|---|
+| Input | A plain-word question or rule, plus the recent conversation (last 12 messages) |
+| Output | A short answer with its lookups listed, or a proposed workbook change |
+| Guardrails | Facts only from 8 tools; timetable topics only; no change without a click |
+| Limits | At most 6 tool rounds per question, 1,500 output tokens per reply, 60-second timeout |
+| Model busy, retired or over its limit | Switches to the next of 4 models automatically |
+| AI service unreachable or slow | Clear message; the optimiser, toolbox and timetables keep working |
+| Unclear name or failed lookup | The tool returns an error, which the assistant explains or retries; it does not guess |
+
 ## 5. Tools & Technologies
 
 | Layer | Choice | Why |
@@ -96,12 +167,12 @@ time, demonstrated on a made-up 8-semester Electrical Engineering program.
 - several departments sharing rooms in one model;
 - exam timetables;
 - student-level enrolment data (the toolbox works per section and course);
-- publishing to university portals or calendars (exports are files);
+- publishing to ERP systems, university portals or calendars (exports are files);
 - Urdu interface.
 
-**Next (after the hackathon):** accounts and saved projects; a solver job queue; calendar
-(iCal) export; teacher self-service availability forms; multi-department room sharing;
-Urdu interface.
+**Next (after the hackathon):** a one-department pilot; accounts and saved projects; **export to
+SAP ERP**, where the published timetable is often kept; a solver job queue; calendar (iCal)
+export; teacher self-service availability forms; multi-department room sharing; Urdu interface.
 
 ## 7. Financial analysis
 
@@ -166,7 +237,7 @@ users. Cost per user falls with scale because servers are shared and peaks overl
 A coordinator spending 3 weeks on the timetable each semester, plus 2 to 3 hours a week on
 changes and questions, saves roughly **100+ hours a year**. Finding that 11 rooms suffice
 instead of 19 can save a building a whole floor of rooms, or postpone new construction. Both
-outweigh $180 a year.
+outweigh $180 a year. The hours are our estimate, to be measured in the pilot.
 
 ## 8. Success metrics
 
@@ -178,6 +249,10 @@ outweigh $180 a year.
 | Assistant answers backed by tool calls | 100% for timetable facts |
 | Rooms identified as not needed | reported for every department |
 
+**Usage tracking (planned, not built yet):** visitors who finish a first run (activation),
+departments returning each month and each semester, assistant questions and token cost per user,
+and proposals applied against discarded. Only counts would be stored, never timetable contents.
+
 ## 9. Risks
 
 | Risk | Mitigation |
@@ -187,3 +262,12 @@ outweigh $180 a year.
 | LLM service outage or model retired | Fallback list of models; the toolbox works without AI |
 | Data privacy | Isolated workspaces; only needed tool results go to the LLM; option to self-host an open model |
 | Free host limits | Worker and time caps; paid hosting in the plans above |
+
+## 10. Distribution
+
+1. **Pilot:** one department for a full semester, with its coordinator as the first reference user.
+2. **Inside the university:** coordinators know each other, and one manager can oversee many
+   departments (11 in our conversations), so one good pilot can reach several departments.
+3. **Built-in sharing:** the offline HTML timetable goes to every teacher and student, and can
+   carry a link back to the app (planned).
+4. **No barrier to trying it:** no sign-up, no training, and an example already loaded.
